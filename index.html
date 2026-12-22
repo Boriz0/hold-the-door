@@ -14,7 +14,7 @@ svg{display:block;flex:none}
 button{color:inherit;font:inherit;cursor:pointer;background:none;border:0;padding:0;touch-action:manipulation;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none}
 button:focus-visible{outline:3px solid #fff4bc;outline-offset:4px}
 [hidden]{display:none!important}
-main{width:min(94vw,1220px,max(775px,calc((100svh - 292px)*2.22)));margin:auto;padding:clamp(10px,2.1svh,32px) 0 max(12px,env(safe-area-inset-bottom));display:flex;flex-direction:column;align-items:center}
+main{width:min(94vw,1220px,max(775px,calc((100svh - 329px)*2.22)));margin:auto;padding:clamp(10px,2.1svh,32px) 0 max(12px,env(safe-area-inset-bottom));display:flex;flex-direction:column;align-items:center}
 header,.brand,nav,#languages,.tool,#credit,#action,.key{display:flex;align-items:center}
 header{width:100%;justify-content:space-between;margin-bottom:clamp(10px,2.2svh,24px)}
 .brand{gap:13px}
@@ -30,7 +30,7 @@ nav{gap:10px}
 .tool svg{width:19px;height:19px;fill:none;stroke:currentColor;stroke-width:1.75;stroke-linecap:round;stroke-linejoin:round}
 #mute[aria-pressed=true] .silent,#mute[aria-pressed=false] .loud{display:none}
 @media (hover:hover){.tool:hover,#languages button:hover{color:#ffe6ab;background:#f6cb7e18;border-color:#e4c99088}#action:hover{filter:brightness(1.075)}}
-#frame{position:relative;flex:none;width:100%;min-width:0;min-height:240px;height:min(572px,45vw);height:min(572px,max(320px,calc(100svh - 292px)),45vw);border-radius:14px;overflow:hidden;background:#182225;box-shadow:0 20px 60px -22px #000b,0 0 0 1px #0006;isolation:isolate;user-select:none}
+#frame{position:relative;flex:none;width:100%;min-width:0;min-height:240px;height:min(572px,45vw);height:min(572px,max(320px,calc(100svh - 329px)),45vw);border-radius:14px;overflow:hidden;background:#182225;box-shadow:0 20px 60px -22px #000b,0 0 0 1px #0006;isolation:isolate;user-select:none}
 #frame:after{position:absolute;inset:0;content:"";border:1px solid #f6c68360;box-shadow:inset 0 0 0 4px #0e131479,inset 0 0 0 5px #f6c68332;pointer-events:none;border-radius:inherit}
 #scene{position:absolute;inset:0;display:block;width:100%;height:100%}
 #shade{position:absolute;inset:0;display:grid;place-items:center;align-content:center;gap:14px;text-align:center;padding:16px;background:#0b141900;pointer-events:none;transition:background .7s}
@@ -50,10 +50,10 @@ nav{gap:10px}
 #action svg{height:25px;width:25px}
 #action[data-mode=start] svg{width:20px}
 #hint{color:#b4bdba;text-align:center;font-size:14px;margin:2px 0 0;line-height:1.4;text-wrap:balance}
-@media(max-height:760px) and (min-width:761px){main{width:min(94vw,max(768px,calc((100svh - 254px)*2.2)));padding:10px 0 12px}header{margin-bottom:13px}#frame{height:min(45vw,max(276px,calc(100svh - 254px)))}#caption{min-height:86px}#hint{font-size:13px}}
+@media(max-height:760px) and (min-width:761px){main{width:min(94vw,max(768px,calc((100svh - 291px)*2.2)));padding:10px 0 12px}header{margin-bottom:13px}#frame{height:min(45vw,max(276px,calc(100svh - 291px)))}#caption{min-height:86px}#hint{font-size:13px}}
 @media(max-width:760px){
 main{width:min(95vw,680px);padding:12px 0 13px}header{margin-bottom:14px}.brand{gap:7px}h1{font-size:clamp(20px,6.1vw,36px)}.mark{height:clamp(26px,8.5vw,40px)}nav{gap:5px}.tool{width:36px;height:36px}#languages{height:36px;margin:0;padding:2px}#languages button{width:31px;height:30px;font-size:11px}
-#frame{height:94vw;height:clamp(265px,calc(100svh - 306px),94vw);border-radius:10px}#caption{min-height:116px;gap:10px;padding:12px 5px}
+#frame{height:94vw;height:clamp(265px,calc(100svh - 343px),94vw);border-radius:10px}#caption{min-height:116px;gap:10px;padding:12px 5px}
 #words{font-size:clamp(20px,5.5vw,26px);max-width:23em;min-height:2.35em;display:grid;align-items:center}#credit{font-size:11px}#hint{font-size:13px;max-width:92vw}
 #action{min-width:min(310px,86vw);font-size:17px}
 }
@@ -65,6 +65,27 @@ body{align-items:center}main{display:grid;width:97vw;grid-template-columns:minma
 header{grid-column:1/3;grid-row:1;align-self:start;margin:0 0 7px}h1{font-size:23px}.mark{height:28px}.tool,#languages{height:32px}.tool{width:34px}#languages button{height:26px}
 #frame{grid-column:1;grid-row:2/4;align-self:center;min-height:210px;height:40vw;height:clamp(210px,calc(100svh - 60px),40vw)}
 #caption{grid-column:2;grid-row:2;min-height:0;min-width:0;padding:6px 0;gap:6px}#credit{font-size:10px;gap:6px}#credit:before,#credit:after{width:12px}#words{font-size:19px;min-height:0}#controls{grid-column:2;grid-row:3;gap:10px;padding-bottom:4px}#action{font-size:15px;min-width:92%;gap:8px;padding:0 8px;height:46px}#hint{font-size:12px}
+}
+/* Optional, per-load measurement. The choice never covers gameplay before consent. */
+#statsChoice{display:flex;align-items:center;justify-content:center;gap:12px;min-height:26px;margin-top:-5px;color:#c2c9c6;font:13px/1.3 var(--sans)}
+#statsChoice label{display:flex;gap:7px;align-items:center;cursor:pointer}
+#statsChoice input{margin:0;width:16px;height:16px;accent-color:var(--gold);cursor:pointer}
+#statsExplain{color:var(--gold);text-decoration:underline;text-underline-offset:3px;padding:4px 0}
+#statsInfo{width:min(92vw,455px);border:1px solid #977749;border-radius:16px;color:var(--milk);background:#152328;padding:24px;line-height:1.55;font-size:15px}
+#statsInfo::backdrop{background:#050e13cc}
+#statsInfo h2{margin:0;font:normal 28px var(--title)}
+#statsInfo p{color:#d8dbd5;white-space:pre-line}
+#statsClose{display:block;color:#27221c;background:var(--gold);border-radius:8px;font-weight:650;padding:10px 24px;margin-left:auto}
+@media(max-width:385px){#statsChoice{font-size:12px}}
+@media(max-width:760px) and (max-height:620px){#caption{min-height:90px;padding:5px;gap:6px}#controls{gap:10px}}
+@media(min-width:560px) and (min-height:260px) and (max-height:540px) and (orientation:landscape){
+ #statsChoice{font-size:11px;gap:6px;flex-wrap:wrap;line-height:1.2}
+ #statsChoice input{width:13px;height:13px}
+ #statsExplain{padding:1px 0}
+ #caption{min-height:0;padding:4px 0}
+ #words{font-size:clamp(16px,4.9svh,19px)}
+ #action{height:42px}
+ #hint{font-size:11px}
 }
 @media(prefers-reduced-motion:reduce){*{transition:none!important}}
 </style>
@@ -93,7 +114,14 @@ header{grid-column:1/3;grid-row:1;align-self:start;margin:0 0 7px}h1{font-size:2
 <div id="shade"><svg hidden class="orn" viewBox="0 0 160 18" fill="none" stroke="currentColor" aria-hidden="true"><path d="M0 9h66l7-7 14 14 7-7h66M30 13h38l12-12 12 12h38"/></svg><h2></h2></div>
 </section>
 <div id="caption" aria-live="polite" aria-atomic="true"><div id="credit"></div><p id="words"></p></div>
-<div id="controls"><button type="button" id="action" aria-describedby="hint"><svg viewBox="0 0 24 24" aria-hidden="true" id="glyph"></svg><span id="verb"></span></button><p id="hint"></p></div>
+<div id="controls"><button type="button" id="action" aria-describedby="hint"><svg viewBox="0 0 24 24" aria-hidden="true" id="glyph"></svg><span id="verb"></span></button><p id="hint"></p>
+<div id="statsChoice" hidden>
+<label><input type="checkbox" id="statsConsent" autocomplete="off" aria-describedby="statsExplain"><span id="statsLabel"></span></label>
+<button type="button" id="statsExplain" aria-haspopup="dialog"></button>
+</div></div>
+<dialog id="statsInfo" aria-labelledby="statsHeading">
+<h2 id="statsHeading"></h2><p id="statsBody"></p><form method="dialog"><button id="statsClose" type="submit"></button></form>
+</dialog>
 </main>
 <script>
 'use strict';
@@ -117,7 +145,7 @@ class Ride {
  constructor(play=false){
   this.mode=play?'play':'start';this.t=0;this.age=0;this.held=false;this.door=1;this.speed=0;
   this.people=names.slice(0,5).map((_,i)=>passenger(i));this.line={id:M,sk:'Počkajte, prosím!',en:'Hold the door, please!',at:0};
-  this.ready=2.25;this.safe=0;this.pulse=0;this.presses=[];this.taps=0;this.abuse=0;this.spamAt=-20;
+  this.ready=2.25;this.safe=0;this.pulse=0;this.presses=[];this.taps=0;this.holdMs=0;this.abuse=0;this.spamAt=-20;
   this.caught=0;this.failed=null;this.last=null;this.next=null;this.angry=false;this.shamed=false;
   this.underPressure=false;this.redeemed=false;this.flower=-1;this.whisper=0;this.depart=0;
   this.reopens=0;this.lastReopen=-10;this.nearMisses=0;this.walkout=null;
@@ -541,6 +569,7 @@ class Ride {
   }
   if(this.mode!=='play')return;
   this.t+=dt;
+  if(this.held)this.holdMs+=dt*1000;
   for(const p of this.people){
    if(p.exit===null||p.gone)continue;
    const elapsed=this.t-p.exit;
@@ -1319,9 +1348,97 @@ const icons={
  end:'<path d="M4 10a8 8 0 1 1 1.4 7.3M4 4v6h6" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/>',
  coda:'<path d="m5 14 7-7 7 7M5 21l7-7 7 7" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linejoin="round"/>'
 };
+// Shared by the games. No persistent storage, visitor ID, input trace or retry queue.
+function createGameAnalytics({game,endpoint,language,host=window}){
+  let enabled=false, opened=false, reporting=false, previous=null, completed=0, context;
+  function channel(){
+    const links={reddit:['reddit.com','redd.it'],discord:['discord.com','discord.gg'],github:['github.com'],
+      facebook:['facebook.com','fb.com'],instagram:['instagram.com'],youtube:['youtube.com','youtu.be']};
+    const args=new URLSearchParams(host.location.search);
+    const tag=(args.get('src')||args.get('utm_source')||'').toLowerCase();
+    if(tag)return Object.hasOwn(links,tag)?tag:'other';
+    if(!host.document.referrer)return 'direct';
+    const name=new URL(host.document.referrer).hostname;
+    for(const [key,domains] of Object.entries(links)){
+      if(domains.some(d=>name===d||name.endsWith('.'+d)))return key;
+    }
+    return 'other';
+  }
+  function send(event,detail={}){
+    if(!enabled)return;
+    try{
+      const payload={game,event,lang:language(),...context,...detail};
+      host.fetch(endpoint,{method:'POST',credentials:'omit',referrerPolicy:'no-referrer',redirect:'error',
+        keepalive:true,headers:{'Content-Type':'text/plain;charset=UTF-8'},body:JSON.stringify(payload)})
+        .catch(()=>{});
+    }catch{} // A blocked request cannot affect a ride.
+  }
+  return {
+    consent(accepted){
+      if(!accepted){enabled=false;reporting=false;previous=null;return}
+      if(enabled)return;
+      try{
+        context={device:host.matchMedia('(pointer:coarse)').matches?'touch':'pointer',source:channel()};
+        enabled=true;
+        if(!opened){opened=true;send('visit')}
+      }catch{enabled=false}
+    },
+    start(){
+      if(!enabled)return;
+      if(previous)send('replay',{ending:previous,first:completed===1});
+      else send(reporting?'restart':'start');
+      reporting=true;previous=null;
+    },
+    finish({ending,playMs,holdMs,presses,boarded}){
+      if(!enabled||!reporting||!ending)return;
+      reporting=false;previous=ending;
+      send('finish',{ending,first:++completed===1,playMs,holdMs,presses,boarded});
+    }
+  };
+}
+// Hold the Door · optional statistics
+const statsEndpoint='https://mini-game-analytics.game-analytics.workers.dev/v1/events';
+const endingKeys={
+  "Bez jediného slova": "without_a_word",
+  "Konečne hore": "finally_up",
+  "Cesta hore": "alone",
+  "O pár sekúnd neskôr": "a_few_seconds_later",
+  "Tam a späť": "back_and_forth",
+  "Druhé poďakovanie": "second_thank_you",
+  "Na druhej strane": "other_side",
+  "Zaváhanie": "hesitation",
+  "O sekundu skôr": "second_too_soon",
+  "Krok od dverí": "step_away",
+  "O poschodie vyššie": "one_floor_up",
+  "Medzi poschodiami": "between_floors",
+  "Kúsok spolu": "together",
+  "Voňavá cesta": "peonies",
+  "O jedného viac": "one_more",
+  "V poslednej chvíli": "just_in_time",
+  "Odchod": "departure",
+  "Otvorené": "still_open",
+  "Celý pre teba": "all_yours"
+};
+const stats=createGameAnalytics({game:'hold-the-door',endpoint:statsEndpoint,language:()=>tr('sk','en')});
+function statsLanguage(){
+ $('statsLabel').textContent=tr('Povoliť štatistiky hry','Allow game stats');
+ $('statsExplain').textContent=tr('Viac','Details');
+ $('statsHeading').textContent=tr('Štatistiky hry','Game statistics');
+ $('statsBody').textContent=tr(
+  'Ak súhlasíš, pomôžeš autorovi Boriz0 zistiť, ktoré konce ľudí lákajú hrať znova. Hra funguje aj bez súhlasu.\n\nCez Cloudflare posielame informáciu o návšteve, štarte, reštarte, opakovaní a konci hry. Pri dohraní pripojíme trvanie, počet stlačení, celkový čas držania a počet nastupujúcich. Zaznamenáme aj jazyk, typ ovládania a zdroj návštevy ako kategóriu.\n\nCloudflare pri prenose spracúva IP adresu. V databáze v EÚ uchovávame iba denné súčty do 90 dní, bez IP adries, cookies či identifikátorov. Súhlas platí do obnovenia stránky. Odškrtnutím ho kedykoľvek odvoláš a zastavíš ďalšie odosielanie.',
+  'If you agree, you help Boriz0 learn which endings make people play again. The game works without consent.\n\nWe send visits, starts, restarts, replays and endings via Cloudflare. Finished games include duration, number of presses, total hold time and number of people who boarded. We also include language, input type and a broad source category.\n\nCloudflare processes your IP address in transit. Our EU database keeps daily totals for up to 90 days without IP addresses, cookies or identifiers. Consent lasts until you reload. Uncheck the box at any time to stop further reporting.');
+ $('statsClose').textContent=tr('Zavrieť','Close');
+}
+$('statsConsent').checked=false;
+const statsAvailable=!!statsEndpoint&&location.origin==='https://boriz0.github.io'&&location.pathname.startsWith('/hold-the-door/');
+$('statsChoice').hidden=!statsAvailable;
+$('statsConsent').onchange=e=>stats.consent(statsAvailable&&e.target.checked);
+$('statsExplain').onclick=()=>{pause();$('statsInfo').showModal()};
+
 const action=$('action');
 function assist(el,label){el.setAttribute('aria-label',label);el.title=label}
 function languageUI(){
+ statsLanguage();
  document.documentElement.lang=language?'en':'sk';
  $('sk').setAttribute('aria-pressed',String(!language));$('en').setAttribute('aria-pressed',String(!!language));
  $('languages').setAttribute('role','group');$('languages').setAttribute('aria-label',tr('Jazyk','Language'));
@@ -1334,7 +1451,10 @@ function ui(){
  const leaving=g.walkout!==null&&g.mode==='play'&&!paused;
  const m=paused?'pause':leaving?'leaving':g.mode,freeze=m==='pause',intro=m==='start',end=m==='end',play=m==='play',coda=m==='coda';
  if(previousMode!==m){
-  if(end)volume();
+  if(end){
+   volume();
+   stats.finish({ending:endingKeys[g.end[0]],playMs:Math.round(g.t*1000),holdMs:Math.round(g.holdMs),presses:g.taps,boarded:g.boards});
+  }
   previousMode=m;
   action.dataset.mode=m;action.disabled=coda||leaving;
   $('pause').hidden=!play&&!leaving;$('restart').hidden=!play&&!leaving&&!freeze;
@@ -1369,7 +1489,7 @@ function resetKeys(){
  keyDown=false;pointer=null;
 }
 function start(){
- resetKeys();g=new Ride(true);paused=false;prevTime=performance.now();lastPaint=-1;
+ resetKeys();g=new Ride(true);stats.start();paused=false;prevTime=performance.now();lastPaint=-1;
  unlock();volume();audio('chime');ui();action.focus({preventScroll:true});
 }
 function pause(){
@@ -1407,7 +1527,7 @@ action.addEventListener('click',e=>{
  activate()
 });
 window.addEventListener('keydown',e=>{
- if(e.altKey||e.ctrlKey||e.metaKey)return;
+ if(e.altKey||e.ctrlKey||e.metaKey||$('statsInfo').open||e.target.closest?.('#statsChoice'))return;
  if(e.code==='Escape'){
   if(!e.repeat){if(paused)resume();else pause()}
   return;
