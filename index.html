@@ -1,0 +1,1465 @@
+<!doctype html>
+<html lang="sk">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#10191c">
+<title>Hold the Door</title>
+<style>
+*{box-sizing:border-box}
+:root{color-scheme:dark;--gold:#edc483;--milk:#fff3d9;--line:#cba77542;--title:Georgia,'Times New Roman',serif;--sans:'Segoe UI',system-ui,sans-serif}
+html{background:#0b1316}
+body{margin:0;color:var(--milk);background:radial-gradient(ellipse at 50% 33%,#283436,#162226 53%,#0b1417 92%);font:16px/1.35 var(--sans);min-height:100vh;min-height:100svh;display:flex;align-items:center;justify-content:center;overscroll-behavior:none;-webkit-tap-highlight-color:transparent}
+svg{display:block;flex:none}
+button{color:inherit;font:inherit;cursor:pointer;background:none;border:0;padding:0;touch-action:manipulation;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none}
+button:focus-visible{outline:3px solid #fff4bc;outline-offset:4px}
+[hidden]{display:none!important}
+main{width:min(94vw,1220px,max(775px,calc((100svh - 292px)*2.22)));margin:auto;padding:clamp(10px,2.1svh,32px) 0 max(12px,env(safe-area-inset-bottom));display:flex;flex-direction:column;align-items:center}
+header,.brand,nav,#languages,.tool,#credit,#action,.key{display:flex;align-items:center}
+header{width:100%;justify-content:space-between;margin-bottom:clamp(10px,2.2svh,24px)}
+.brand{gap:13px}
+h1{font:normal clamp(30px,min(3.2vw,5.1svh),48px)/1 var(--title);letter-spacing:-.044em;margin:0}
+h1 i{font-size:.82em;color:var(--gold);letter-spacing:-.055em}
+.mark{height:clamp(33px,5.6svh,52px);width:auto;color:var(--gold)}
+nav{gap:10px}
+#languages,.tool{height:41px;border-radius:22px;border:1px solid #d5c8a83d;background:#131d20ac;justify-content:center;color:#e3ddcf}
+#languages{padding:3px;gap:1px;margin-right:4px}
+#languages button{font:650 12px var(--sans);letter-spacing:.06em;height:33px;width:40px;border-radius:20px;transition:background .15s;color:#cec9bf}
+#languages button[aria-pressed=true]{color:#ffe0a2;background:#f6cb7e1c;box-shadow:inset 0 0 0 1px #e9c58537}
+.tool{width:41px}
+.tool svg{width:19px;height:19px;fill:none;stroke:currentColor;stroke-width:1.75;stroke-linecap:round;stroke-linejoin:round}
+#mute[aria-pressed=true] .silent,#mute[aria-pressed=false] .loud{display:none}
+@media (hover:hover){.tool:hover,#languages button:hover{color:#ffe6ab;background:#f6cb7e18;border-color:#e4c99088}#action:hover{filter:brightness(1.075)}}
+#frame{position:relative;flex:none;width:100%;min-width:0;min-height:240px;height:min(572px,45vw);height:min(572px,max(320px,calc(100svh - 292px)),45vw);border-radius:14px;overflow:hidden;background:#182225;box-shadow:0 20px 60px -22px #000b,0 0 0 1px #0006;isolation:isolate;user-select:none}
+#frame:after{position:absolute;inset:0;content:"";border:1px solid #f6c68360;box-shadow:inset 0 0 0 4px #0e131479,inset 0 0 0 5px #f6c68332;pointer-events:none;border-radius:inherit}
+#scene{position:absolute;inset:0;display:block;width:100%;height:100%}
+#shade{position:absolute;inset:0;display:grid;place-items:center;align-content:center;gap:14px;text-align:center;padding:16px;background:#0b141900;pointer-events:none;transition:background .7s}
+#shade.visible{background:#081217b8;backdrop-filter:blur(3px);pointer-events:auto}
+#shade h2{margin:0;font:normal clamp(32px,5vw,62px)/1.07 var(--title);color:#fff3d7;letter-spacing:-.025em;max-width:18em;text-shadow:0 2px 6px #0007}
+#shade .orn{color:var(--gold);height:18px;width:162px}
+#caption{display:grid;align-content:center;justify-items:center;gap:7px;min-height:clamp(94px,12.5svh,124px);padding:10px 0;position:relative;text-align:center;width:100%}
+#credit{gap:13px;color:var(--gold);font:650 12px/1.3 var(--sans);text-transform:uppercase;letter-spacing:.18em}
+#credit:before,#credit:after{content:'';display:block;width:48px;height:1px;background:linear-gradient(to right,transparent,#d8ae6fbd)}
+#credit:after{transform:rotate(180deg)}
+#words{margin:0;font:normal clamp(22px,min(2.5vw,3.8svh),32px)/1.15 var(--title);text-wrap:balance;letter-spacing:-.012em}
+#controls{display:flex;align-items:center;flex-flow:column;width:100%;gap:13px}
+#action{justify-content:center;position:relative;height:clamp(56px,7.2svh,70px);gap:14px;min-width:clamp(270px,24vw,334px);padding:0 29px;border:1px solid #ffe4a8;border-radius:13px;font:700 18px var(--sans);letter-spacing:.005em;color:#352616;background:linear-gradient(180deg,#fbd994 0%,#edbb6b 95%);box-shadow:0 4px 0 #976031,0 6px 0 2px #0b1115,0 9px 16px #0006,0 0 30px #efa74619;touch-action:none;outline-offset:7px;transition:filter .15s}
+#action:before{content:'';position:absolute;inset:4px;border:1px solid #a369324f;border-radius:9px}
+#action.engaged,#action:not([data-mode=play]):active{transform:translateY(4px);color:#372000;background:#ffe7a4;box-shadow:inset 0 2px 6px #ae762c6e,0 0 18px #f9b2516b,0 0 45px #eda13b33}
+#action[data-mode=leaving]{background:#373e3e;color:#ffe4ad;border-color:#976d45;box-shadow:inset 0 2px 6px #0005;cursor:default}
+#action svg{height:25px;width:25px}
+#action[data-mode=start] svg{width:20px}
+#hint{color:#b4bdba;text-align:center;font-size:14px;margin:2px 0 0;line-height:1.4;text-wrap:balance}
+@media(max-height:760px) and (min-width:761px){main{width:min(94vw,max(768px,calc((100svh - 254px)*2.2)));padding:10px 0 12px}header{margin-bottom:13px}#frame{height:min(45vw,max(276px,calc(100svh - 254px)))}#caption{min-height:86px}#hint{font-size:13px}}
+@media(max-width:760px){
+main{width:min(95vw,680px);padding:12px 0 13px}header{margin-bottom:14px}.brand{gap:7px}h1{font-size:clamp(20px,6.1vw,36px)}.mark{height:clamp(26px,8.5vw,40px)}nav{gap:5px}.tool{width:36px;height:36px}#languages{height:36px;margin:0;padding:2px}#languages button{width:31px;height:30px;font-size:11px}
+#frame{height:94vw;height:clamp(265px,calc(100svh - 306px),94vw);border-radius:10px}#caption{min-height:116px;gap:10px;padding:12px 5px}
+#words{font-size:clamp(20px,5.5vw,26px);max-width:23em;min-height:2.35em;display:grid;align-items:center}#credit{font-size:11px}#hint{font-size:13px;max-width:92vw}
+#action{min-width:min(310px,86vw);font-size:17px}
+}
+@media(max-width:385px){.brand .mark{display:none}#hint{font-size:12px}nav{gap:3px}#languages button{width:28px}.tool{width:32px;height:34px}}
+/* A mobile preview can start with a full width and almost no height. */
+@media(max-width:760px) and (max-height:239px){#frame{height:min(94vw,520px)}}
+@media(min-width:560px) and (min-height:260px) and (max-height:540px) and (orientation:landscape){
+body{align-items:center}main{display:grid;width:97vw;grid-template-columns:minmax(0,1fr) clamp(210px,30vw,320px);grid-template-rows:auto 1fr auto;gap:0 10px;padding:6px 0 10px}
+header{grid-column:1/3;grid-row:1;align-self:start;margin:0 0 7px}h1{font-size:23px}.mark{height:28px}.tool,#languages{height:32px}.tool{width:34px}#languages button{height:26px}
+#frame{grid-column:1;grid-row:2/4;align-self:center;min-height:210px;height:40vw;height:clamp(210px,calc(100svh - 60px),40vw)}
+#caption{grid-column:2;grid-row:2;min-height:0;min-width:0;padding:6px 0;gap:6px}#credit{font-size:10px;gap:6px}#credit:before,#credit:after{width:12px}#words{font-size:19px;min-height:0}#controls{grid-column:2;grid-row:3;gap:10px;padding-bottom:4px}#action{font-size:15px;min-width:92%;gap:8px;padding:0 8px;height:46px}#hint{font-size:12px}
+}
+@media(prefers-reduced-motion:reduce){*{transition:none!important}}
+</style>
+</head>
+<body>
+<main>
+<header>
+<div class="brand">
+<svg class="mark" viewBox="0 0 41 50" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true">
+<path d="M2 45V14h5V9h6V5h15v4h6v5h5v31M7 43V15h27v28M12 43V20h17v23M20.5 20v23M1 46h39"/>
+<path d="m16 12 4.5-4 4.5 4zm0 0" fill="currentColor" stroke="none"/>
+</svg>
+<h1>Hold <i>the</i> Door</h1>
+</div>
+<nav aria-label="Nastavenia">
+<div id="languages"><button type="button" lang="sk" id="sk" aria-label="Slovenčina" aria-pressed="true">SK</button><button type="button" lang="en" id="en" aria-label="English" aria-pressed="false">EN</button></div>
+<button type="button" class="tool" id="mute" aria-pressed="true" aria-label="Zvuk">
+<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 9h4l5-4v14l-5-4H3Z"/><path class="loud" d="M16 8.5q3 3.5 0 7M19 5q6 7 0 14"/><path class="silent" d="m16 9 6 6m0-6-6 6"/></svg>
+</button>
+<button type="button" class="tool" id="pause" aria-label="Pauza" hidden><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5v14m8-14v14" stroke-width="3.4"/></svg></button>
+<button type="button" class="tool" id="restart" aria-label="Odznova" hidden><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 10a8 8 0 1 1 1.4 7.3M4 4v6h6"/></svg></button>
+</nav>
+</header>
+<section id="frame">
+<canvas id="scene" role="img"></canvas>
+<div id="shade"><svg hidden class="orn" viewBox="0 0 160 18" fill="none" stroke="currentColor" aria-hidden="true"><path d="M0 9h66l7-7 14 14 7-7h66M30 13h38l12-12 12 12h38"/></svg><h2></h2></div>
+</section>
+<div id="caption" aria-live="polite" aria-atomic="true"><div id="credit"></div><p id="words"></p></div>
+<div id="controls"><button type="button" id="action" aria-describedby="hint"><svg viewBox="0 0 24 24" aria-hidden="true" id="glyph"></svg><span id="verb"></span></button><p id="hint"></p></div>
+</main>
+<script>
+'use strict';
+
+// Simulation runs on its own clock. Each passenger remembers only events they witnessed.
+const min=Math.min,max=Math.max,abs=Math.abs,sin=Math.sin,cos=Math.cos,PI=Math.PI;
+const clamp=(v,l=0,h=1)=>max(l,min(h,v)),mix=(a,b,k)=>a+(b-a)*k;
+function ease(v){v=clamp(v);return v*v*(3-2*v)}
+const W=0,T=1,M=2,G=3,F=4;
+const RIDE_LIMIT=90,EXIT_DURATION=4.5,OPEN_DELAY=2.35,EXIT_INTERVAL=2.65;
+const names=[
+ ['Žena v žltom','Woman in yellow'],['Chlapec so slúchadlami','Boy with headphones'],
+ ['Muž v obleku','Man in the suit'],['Staršia pani','Older lady'],['Dievča s kvetmi','Girl with flowers'],
+ ['Prízemie','Ground floor'],['Vo výťahu','In the lift']
+];
+function passenger(i) {
+ return {id:i,inside:i<2,joined:i<2?-10:null,exit:null,gone:false,mood:'calm',face:'calm',
+  pose:'rest',poseEnd:0,faceEnd:0,gaze:'hall',lookEnd:0,walking:0,pace:0,forget:0};
+}
+class Ride {
+ constructor(play=false){
+  this.mode=play?'play':'start';this.t=0;this.age=0;this.held=false;this.door=1;this.speed=0;
+  this.people=names.slice(0,5).map((_,i)=>passenger(i));this.line={id:M,sk:'Počkajte, prosím!',en:'Hold the door, please!',at:0};
+  this.ready=2.25;this.safe=0;this.pulse=0;this.presses=[];this.taps=0;this.abuse=0;this.spamAt=-20;
+  this.caught=0;this.failed=null;this.last=null;this.next=null;this.angry=false;this.shamed=false;
+  this.underPressure=false;this.redeemed=false;this.flower=-1;this.whisper=0;this.depart=0;
+  this.reopens=0;this.lastReopen=-10;this.nearMisses=0;this.walkout=null;
+  this.boards=0;this.beats=new Set();this.sfx=[];this.end=null;this.credits=0;
+  this.startRunner(M);
+ }
+ startRunner(id){
+  const r=this.runner={id,at:this.t,p:0,hope:false,seen:false,breaks:0,saves:0,
+   braking:0,retreat:null,near:false,interrupted:false,speed:1,step:0,begun:null,closing:false,wait:0,
+   waved:false,blamed:false,behind:false,trustAt:-1,commit:false,stopped:0};
+  this.next=null;
+  this.react(id,'anxious',id===M?'wave':'rest',id===M?4.25:3,'you');
+  this.react(W,'curious','rest',2,'hall');
+  this.react(T,'calm','phone',2,'hall');
+  if(id===G){
+   this.say(G,'Ešte ja, ak sa dá…','Could you wait for me too?','anxious','wave');
+   this.react(M,'anxious','watch',3,'down');
+  }
+  if(id===F){
+   this.say(F,'Prosím! Ešte ja!','Wait! Me too, please!','anxious','wave');
+   this.react(G,'warm','rest',4,'hall');
+   this.react(M,this.shamed?'sad':'annoyed','rest',3,'hall');
+  }
+  if(this.held){r.hope=true;r.trustAt=this.t}
+ }
+ once(key,when){
+  if(!when||this.beats.has(key))return false;
+  this.beats.add(key);return true;
+ }
+ react(id,face,pose='rest',seconds=2.5,gaze='you'){
+  const p=this.people[id];if(!p||p.gone)return;
+  p.face=face;p.faceEnd=this.t+seconds;
+  p.pose=pose;p.poseEnd=this.t+seconds;
+  p.gaze=gaze;p.lookEnd=this.t+seconds;
+ }
+ say(id,sk,en,face='calm',pose='rest',seconds=2.9,gaze='you'){
+  if(this.people[id]?.gone)return;
+  this.line={id,sk,en,at:this.t};
+  this.react(id,face,pose,seconds,gaze);
+ }
+ quiet(n=2.05){return this.t-this.line.at>n}
+ sound(id){this.sfx.push(id)}
+ button(down){
+  if(this.mode!=='play'||this.walkout||this.held===down)return;
+  this.held=down;
+  const r=this.runner,now=this.t;
+  if(!down){
+   this.sound('release');this.released=now;
+   if(this.reopens<2 && this.angry && !this.redeemed && r?.id===G && !r.commit && r.retreat===null){
+    this.underPressure=true;this.react(M,'warm','rest',1.25);
+    this.react(W,'shocked','rest',2);
+   }
+   return;
+  }
+  this.sound('button');this.taps++;this.ready=0;
+  this.pulse=max(this.pulse,now+.42); // short taps give the relay time to engage
+  // Count real reversals, including slow taps too far apart to count as button mashing.
+  if(this.speed<-.08&&this.door<.91&&now-this.lastReopen>.6){
+   this.lastReopen=now;this.reopens++;
+   if(this.door<.29)this.nearMisses++;
+   if(this.reopens>=6&&this.waiting().length){
+    this.beginWalkout();return;
+   }
+  }
+  this.presses=this.presses.filter(t=>now-t<1.6);this.presses.push(now);
+  if(this.presses.length>=4 && now-this.spamAt>2.7){
+   this.spamAt=now;this.abuse++;
+   if(r&&!r.commit&&!r.retreat){
+    r.breaks++;r.braking=now+1.6;
+    this.react(r.id,'shocked','rest',2.4);
+   }
+   this.react(W,'annoyed','rest',4);
+   this.react(M,'angry','palm',3);
+   this.react(G,'sad','rest',3);
+   if(this.abuse===1&&this.people[T].exit===null){
+    this.say(T,'Chceš to tlačidlo rozbiť?','Trying to break that button?','laugh','phone',3.3);
+   }else if(this.people[W].exit===null&&this.quiet(1.65)&&this.once('scolding'+(r?.id??'after'),true)){
+    this.say(W,r?.id===G?'Dosť! Vystrašíte ju.':'Dosť! Už to nechajte!',
+     r?.id===G?'Stop! You’re scaring her.':'Enough! Leave it alone!','angry','palm',3.4);
+    this.react(T,'shocked','rest',3);
+   }
+   if(r&&!r.commit&&r.breaks>=3)this.giveUp(r);
+   return;
+  }
+  if(!r||r.retreat!==null||r.commit)return;
+  if(now-this.spamAt<1.25){
+   r.hope=true;r.closing=false;r.trustAt=now;
+   return;
+  }
+  const lastChance=this.door<.29;
+  const reopened=this.speed<0 && (r.closing||this.door<.65);
+  if(!r.hope||reopened){
+   const first=!r.hope;r.hope=true;r.trustAt=now;r.closing=false;r.seen=true;
+   if(lastChance)r.near=true;
+   if(!first){r.saves++;r.braking=now+.25}
+   this.react(r.id,'warm',r.id===G?'rest':'wave',1.8);
+   if(this.reopens<2){
+    this.react(W,'warm','rest',1.9,'hall');
+    this.react(T,'curious','rest',1.5,'hall');
+   }
+   if(this.reopens>=2)return;
+   if(lastChance && r.saves<=1){
+    this.say(r.id,['','','Uf! Už som myslel, že nestihnem!','Och, vy ste ma videli!','Jaj! Už som tu!'][r.id],
+      ['','','Oh! That was close!','Oh, you did see me!','Oh! I’m almost there!'][r.id],'shocked','wave',2.2);
+   }else if(r.breaks>=2 && this.quiet(1.2)){
+    this.say(r.id,'Môžem? Naozaj?','Can I? Are you sure?','anxious');
+   }else if(this.underPressure && r.id===G && !first){
+    this.say(W,'Dobre, že ste si to rozmysleli.','I’m glad you changed your mind.','warm','rest',2.2);
+    this.react(M,'sad','rest',3.3,'down');this.shamed=true;
+   }else if(first&&this.t>1.3&&this.quiet(1.2)){
+    this.say(r.id,r.id===G?'Pokúsim sa pridať.':'Už bežím!',r.id===G?'I’ll try to hurry.':'I’m coming!','warm','wave',2.3);
+   }
+  }
+ }
+ giveUp(r){
+  if(r.retreat!==null||r.commit)return;
+  r.retreat=this.t;r.from=r.p;
+  const k=r.id-2;
+  this.say(r.id,['Viete čo? Pôjdem pešo.','Nechcem vám byť na príťaž.','To vám príde vtipné?'][k],
+   ['You know what? I’ll take the stairs.','I don’t want to be a bother.','You think that’s funny?'][k],r.id===G?'sad':'angry','rest',3);
+  this.react(W,'sad','rest',4,'hall');this.react(T,'sad','rest',4,'down');
+  if(this.people[M].inside)this.react(M,'shocked','rest',3,'hall');
+ }
+ admit(r){
+  const id=r.id,p=this.people[id],now=this.t;
+  this.clearReopens();
+  p.inside=true;p.joined=now;p.mood='warm';this.boards++;this.last=r;this.runner=null;
+  this.caught++;this.safe=now+1.65;this.sound('step');
+  this.react(W,'warm','rest',3,'hall');this.react(T,'curious','rest',2,'hall');
+  if(id===M){
+   if(r.breaks>=2||this.abuse)this.say(M,'Už som nevedel, či mám bežať.','I couldn’t tell if I should keep running.','anxious','rest',3.4);
+   else if(r.near||r.saves)this.say(M,'V poslednej sekunde! Zachránili ste ma.','Just in time! You saved me.','laugh','wave',3.5);
+   else this.say(M,'Ďakujem! Zachránili ste ma.','Thank you! You saved me.','laugh','wave',3.5);
+  }
+  if(id===G){
+   this.react(M,this.shamed?'sad':'curious','rest',3.8,'down');
+   if(this.angry||r.breaks)this.say(G,'Prepáčte. Nohy ma už tak neposlúchajú.','Sorry. My legs aren’t what they used to be.','sad','rest',3.8);
+   else this.say(G,'Tak. Až sem! Ďakujem, zlatko.','Made it! Thank you, dear.','laugh','rest',3);
+  }
+  if(id===F){
+   this.say(F,'Vďaka! Mama má dnes osemdesiat.','Thank you! Mum turns eighty today.','laugh','rest',3);
+   this.react(G,'warm','rest',4,'hall');this.react(T,'warm','rest',3,'hall');
+   this.react(M,'anxious','watch',3,'down');
+  }
+  this.next=now+(id===F?0:3.05);
+ }
+ arrival(dt){
+  const r=this.runner;
+  if(!r)return;
+  let now=this.t,a=now-r.at,id=r.id,p=this.people[id];
+  if(r.retreat!==null){
+   const back=now-r.retreat;
+   if(back>.85){r.step+=dt*6.3;r.p=max(0,r.from-(back-.85)*.18)}
+   if(back>3.9){
+    this.runner=null;
+    if(this.walkout)return;
+    this.failed=r;this.last=r;this.next=now+2.1;
+    if(this.reopens>=2)return;
+    this.say(W,id===G?'Videli ste, ako sa snažila?':'Už nám neverí.',id===G?'Did you see how hard she tried?':id===M?'He doesn’t trust us anymore.':'She doesn’t trust us anymore.','sad','rest',3);
+    this.react(T,'sad','rest',3,'down');
+   }
+   return;
+  }
+  if(!r.commit){
+   if(r.closing&&this.held&&this.door>.48&&this.speed>=0){
+    r.closing=false;r.trustAt=now;
+   }
+   if(this.speed<0&&!r.closing&&this.door<.86&&r.hope&&now-r.trustAt>.38){
+    r.closing=true;r.breaks++;r.braking=now+(id===G?.7:.45);
+    this.react(id,'shocked','wave',2.0);
+    this.react(W,'anxious','rest',2.0,'you');
+    if(r.breaks>=3){this.giveUp(r);return}
+    if(this.reopens<2&&this.quiet(.98)&&now-this.spamAt>1.4){
+     if(id===G)this.say(G,r.breaks===1?'Ja… prepáčte.':'Radšej počkám na ďalší.',r.breaks===1?'Oh… I’m sorry.':'I’ll wait for the next one.','sad','rest',2.6);
+     else this.say(id,r.breaks===1?'Hej! Veď už idem!':'Tak mám ísť či nie?',r.breaks===1?'Hey, I’m coming!':'Am I coming in or not?','shocked','wave',2);
+    }
+   }
+   if(this.speed<0&&this.door<.46&&this.once('narrow'+id,true)){
+    this.react(id,r.hope?'sad':'shocked','rest',2.5);
+    this.react(T,'curious','rest',2);
+    if(!r.hope)this.react(W,'anxious','rest',2.5);
+   }
+   if(r.p>.78&&this.door>.48&&this.speed>=0){
+    r.commit=true;this.safe=max(this.safe,now+1);
+   }
+  }
+  const pace=r.commit?1.18:now<r.braking?0:r.closing?.14:r.hope?(r.breaks>1?.83:1.04):.75;
+  const before=r.p;r.speed=mix(r.speed,pace,min(1,dt*8));
+  r.p=min(r.commit?1:.798,r.p+dt*r.speed/[0,0,8.35,22.4,12.5][id]);
+  const distance=r.p-before;
+  const old= Math.floor(r.step/PI);
+  r.step+=distance*(id===G?91:78);
+  if(Math.floor(r.step/PI)>old && now>.3)this.sound('step');
+  if(r.commit)this.safe=max(this.safe,now+.7);
+  if(r.p>=1){this.admit(r);return}
+  if(this.reopens>=2||!this.quiet(2.25)||now-this.spamAt<2.6||this.speed<-.01||r.closing||r.commit&&r.p>.87)return;
+  if(id===M){
+   if(this.once('running',a>2.65&&r.hope&&!r.breaks)){
+    this.say(M,'Ďakujem, už bežím!','Thanks! I’m coming!','warm','wave',1.45);
+   }else if(this.once('look',a>5.5&&r.hope&&!r.breaks)){
+    this.say(W,'Stihne to.','He’s going to make it.','warm','rest',1.8,'hall');
+   }
+  }else if(id===G){
+   const man=this.people[M].inside;
+   if(this.once('watch',a>3.25)){
+    if(man)this.say(M,'O dve minúty mám pohovor.','My interview starts in two minutes.','anxious','watch',3.5,'down');
+    else this.say(T,'To sem ide až od vchodu?','All the way from the front door?','curious','phone',2.5);
+   }else if(this.once('slow',a>6.2)){
+    this.say(G,'Len chvíľočku, prosím.','Just a moment, please.','anxious','rest',2.6);
+    this.react(W,'warm','rest',2.5,'hall');
+    if(man)this.react(M,'annoyed','watch',2.5,'down');
+   }else if(this.once('protest',a>9.2)){
+    this.angry=true;
+    if(man){
+     this.say(M,'Preboha, už tie dvere zavrite!','For heaven’s sake, close the doors!','angry','palm',4);
+     this.people[M].mood='annoyed';
+    }else this.say(T,'Nemôže ísť ďalším?','Can’t she take the next one?','annoyed','palm',3.8);
+    this.react(G,'sad','rest',4.5,'down');this.react(W,'shocked','rest',3,'hall');
+    if(man)this.react(T,'shocked','rest',3,'hall');
+   }else if(this.once('retort',a>12.2 && this.angry)){
+    this.shamed=true;
+    this.say(W,man?(this.mansNear?'Na vás sme otvorili v poslednej sekunde.':'Veď aj na vás sme čakali.'):'Pozri, ako sa snaží. Počkáme.',
+      man?(this.mansNear?'We opened them at the last second for you.':'We waited for you, too.'):'Look how hard she’s trying. We can wait.','angry','palm',3.5,'hall');
+    if(man){this.react(M,'sad','rest',6,'down');this.people[M].mood='sad'}
+    this.react(T,man?'shocked':'sad','rest',4,man?'hall':'down');
+   }else if(this.once('aid',a>16.5)){
+    if(man&&r.breaks<2){
+     this.say(M,'Pani… pomôžem vám s taškou.','Ma’am… let me help with that bag.','anxious','reach',4.5,'hall');
+     this.redeemed=true;this.underPressure=false;
+    }else this.say(W,'Pokojne. Máme čas.','Take your time. We can wait.','warm','wave',3.4,'hall');
+    this.react(G,'warm','rest',4);
+   }
+  }else if(id===F){
+   if(this.once('flowers1',a>3.3)){
+    if(this.people[M].inside&&this.shamed){
+     this.say(M,'Počkajte. Ešte beží to dievča.','Wait. There’s a girl running.','warm','palm',3);
+     this.people[M].mood='calm';this.react(W,'warm','rest',3,'hall');
+    }else this.say(T,'A teraz celé kvetinárstvo.','And now the whole flower shop.','laugh','phone',3);
+   }else if(this.once('flowers2',a>7.2)){
+    if(this.people[G].inside)this.say(G,'Tie pivonky… také som mala na svadbe.','Peonies… I had those at my wedding.','warm','rest',3.8,'hall');
+    else this.say(W,'Tu sme! Počkáme.','We’re here! We’ll wait.','warm','wave',3);
+   }
+  }
+ }
+
+ // A single late save is welcome. Successive reversals without boarding wear people down.
+ clearReopens(){
+  this.reopens=0;this.nearMisses=0;this.lastReopen=-10;
+  this.beats.delete('impatient');this.beats.delete('warning');
+ }
+ waiting(){
+  return this.people.filter(p=>p.inside&&p.exit===null);
+ }
+ objectToBlocking(){
+  const waiting=this.waiting();
+  if(!waiting.length)return;
+  const has=id=>waiting.some(p=>p.id===id);
+  if(this.once('impatient',true)){
+   for(const p of waiting)this.react(p.id,p.id===G?'anxious':'annoyed',p.id===M?'watch':'rest',4.2);
+   if(has(T)){
+    if(this.nearMisses>=2)this.say(T,'Vždy počkáš, kým sa skoro zavrú.','You wait till they’re almost shut. Every time.','annoyed','palm',3.6);
+    else this.say(T,'Prečo ich stále otváraš?','Why do you keep opening them?','annoyed','palm',3.6);
+   }else this.say(waiting[0].id,'Ten výťah funguje. To robíte vy!','It’s not broken. It’s you!','annoyed','rest',3.5);
+  }
+  if(this.once('warning',this.reopens>=4&&this.quiet(1.65))){
+   for(const p of waiting)this.react(p.id,p.id===G?'sad':'angry','rest',5);
+   this.say(has(M)?M:has(W)?W:waiting[0].id,'Prestaňte, lebo pôjdem pešo!','Stop it or I’m taking the stairs!','angry','palm',4);
+  }
+ }
+ beginWalkout(){
+  const waiting=this.waiting();
+  this.walkout={next:this.t+OPEN_DELAY};
+  this.held=false;this.next=null;this.speed=0;
+  if(this.runner&&this.runner.retreat===null){
+   this.runner.retreat=this.t;this.runner.from=this.runner.p;
+   this.react(this.runner.id,'shocked','rest',3,'hall');
+  }
+  if(this.door<1)this.sound('reverse');
+  this.sound('alarm');
+  for(const p of waiting){
+   p.mood=p.id===G?'annoyed':'angry';
+   this.react(p.id,p.mood,'rest',20);
+  }
+  const who=waiting.find(p=>p.id===W)||waiting[0];
+  if(who)this.say(who.id,waiting.length===1?'Dosť! Pustite ma von!':'Dosť! Pustite nás von!',
+   waiting.length===1?'Enough! Let me out!':'Enough! Let us out!','angry','palm',3.5);
+ }
+ leave(p){
+  p.exit=this.t;this.depart++;this.safe=max(this.safe,this.t+2.35);
+ }
+ walkOut(){
+  // Once someone has insisted on getting out, the doors stay open for everyone.
+  if(this.door<1||this.t<this.walkout.next)return;
+  const p=[M,T,G,F,W].map(id=>this.people[id]).find(p=>p.inside&&p.exit===null);
+  if(!p){
+   if(this.people.every(o=>!o.inside)){
+    this.finish([6,'Na schodoch doznievajú kroky.','Footsteps fade up the stairs.'],
+     ['Celý pre teba','All yours','Dvere sú dokorán. Už ich nemáš komu podržať.','The doors are wide open. There’s no one left to hold them for.']);
+   }
+   return;
+  }
+  this.leave(p);p.protest=true;
+  this.walkout.next=this.t+EXIT_INTERVAL;
+  if(p.id===M)this.say(M,'Kvôli vám zmeškám pohovor!','I’ll miss my interview because of you!','angry','watch',1.6);
+  if(p.id===T)this.say(T,'Vieš čo? Nechaj si ten výťah.','You know what? Keep the lift.','annoyed','palm',1.6);
+  if(p.id===G)this.say(G,'A teraz mám ísť po schodoch?','And now I have to take the stairs?','sad','rest',2);
+  if(p.id===F){
+   if(this.people[G].protest)this.say(F,'Vidíte, čo ste spravili? Pani, počkajte!','See what you’ve done? Ma’am, wait!','angry','reach',1.7);
+   else this.say(F,'Kým sa tu hráte, mama na mňa čaká.','My mum’s waiting while you play games.','angry','rest',2);
+  }
+  if(p.id===W)this.say(W,'Teraz si to stláčajte, koľko chcete.','Now press it as much as you like.','angry','palm',1.8);
+ }
+ endOfQueue(){
+  const time=this.t,has=i=>this.people[i].inside;
+  if(this.reopens>=2)return;
+  if(this.last?.id===F&&!this.runner&&time<61&&this.speed>=0&&this.quiet(2.35)){
+   const a=time-this.next;
+   if(this.once('gift',a>2.65&&has(F)&&has(G))){
+    this.flower=time;
+    this.say(F,'A táto je pre vás.','And this one is for you.','warm','reach',3.3,'hall');
+    this.react(G,'shocked','reach',2.2,'hall');
+    this.react(T,'warm','rest',3.3,'hall');
+    this.react(M,'warm','rest',3.3,'hall');
+   }else if(this.once('gift2',this.flower>=0&&time-this.flower>3.1)){
+    this.say(G,'Takú som nedostala už roky.','It’s been years since I got one.','warm','rest',4.2,'hall');
+    this.people[G].mood='warm';this.react(W,'warm','rest',4,'hall');
+   }else if(this.once('allInside',a>7.5&&time<57)){
+    this.say(T,has(F)?'Už sme tu všetci. Ideme?':'Už nikto nebeží. Ideme?',has(F)?'We’re all here. Going up?':'Nobody else is coming. Going up?','curious','phone',3);
+   }else if(this.once('tooLong',time>56&&time<61)){
+    if(has(M))this.say(M,'Na koho ešte čakáme?','Who else are we waiting for?','annoyed','watch',3.4);
+    else this.say(W,'Čakáte ešte na niekoho?','Are you waiting for someone?','anxious');
+    this.react(T,'annoyed','phone',4);
+   }
+  }
+  for(const [id,at] of [[M,61],[T,66],[F,71],[G,75],[W,82]]){
+   const p=this.people[id];
+   if(!p.inside||p.exit!==null||time<at)continue;
+   if(this.speed<0 && this.door<.87)continue;
+   if(this.door<.62)continue;
+   this.leave(p);
+   if(id===M)this.say(M,'Už by som tam bol aj pešo.','I’d be there by now on foot.','annoyed','watch',1.8);
+   if(id===T)this.say(T,'Fajn. Dnes dám tie schody.','Fine. Stairs it is.','annoyed','rest',2);
+   if(id===F)this.say(F,has(G)?'Pôjdeme spolu? Oprite sa o mňa.':'Mama už čaká.',''+(has(G)?'Come on. Take my arm.':'Mum’s waiting.'),'warm','reach',2,'hall');
+   if(id===G)this.say(G,has(F)||this.flower>=0?'Aspoň kúsok spolu.':'Tuším pôjdem aj ja.',''+(has(F)||this.flower>=0?'Together, just a little way.':'I think I’ll go too.'),'warm','rest',2);
+   if(id===W)this.say(W,'A vy? Na koho čakáte vy?','And you? Who are you waiting for?','sad','rest',3);
+   for(const o of this.people)if(o.id!==id&&o.inside)this.react(o.id,'curious','rest',2,'hall');
+  }
+  if(time>87&&this.once('alone',this.people.every(p=>!p.inside)))this.say(6,'Už len bzučanie svetla.','Just the hum of a light.');
+ }
+ close(){
+  const r=this.runner,has=i=>this.people[i].inside;
+  let a,b;
+  if(!this.taps){
+   a=[T,'On nás videl.','He saw us.','sad','rest',3,'hall'];
+   b=['Bez jediného slova','Without a word','Tesne pred zatvorením spustil ruku.','Just before the doors shut, he lowered his hand.'];
+  }else if(this.reopens>=2&&this.waiting().length&&(!r||r.retreat!==null)){
+   const speaker=this.waiting().find(p=>p.id===W)||this.waiting()[0];
+   a=[speaker.id,'Konečne.','Finally.','annoyed','rest',3];
+   b=['Konečne hore','Going up at last','Všetci ešte stále hľadia na tvoju ruku.','Everyone’s still watching your hand.'];
+  }else if(this.depart&&this.people.every(p=>!p.inside)){
+   a=[6,'Kabína sa pohne.','The lift moves.'];
+   b=['Cesta hore','Going up','Teraz máš celý výťah pre seba.','You have the whole lift to yourself now.'];
+  }else if(this.depart){
+   a=has(W)?[W,'A predsa ideme.','So we are going up.','sad']:[6,'Výťah sa pohne.','The lift moves.'];
+   b=['O pár sekúnd neskôr','A few seconds later','Spoza dverí ešte počuť kroky na schodoch.','Through the doors, footsteps on the stairs.'];
+  }else if(r?.retreat!=null || (this.failed&&(!r||!r.hope)&&this.last===this.failed)){
+   a=[W,(r?.retreat!=null?r:this.failed).id===M?'Veď ste mu otvorili…':'Veď ste jej otvorili…','But you opened the doors…','sad'];
+   b=['Tam a späť','Back and forth','Na schodoch aspoň vieš, na čom si.','At least the stairs don’t change their mind.'];
+  }else if(r?.id===G && (r.hope||this.angry)){
+   if(this.underPressure&&has(M)){
+    a=[M,'Ďakujem.','Thank you.','anxious','rest',3,'down'];
+    this.react(W,'angry','rest',4,'hall');
+    b=['Druhé poďakovanie','A second thank you','Prvýkrát za otvorenie. Teraz za zatvorenie.','First for opening the doors. Now for closing them.'];
+   }else{
+    a=[W,'Ešte zrýchlila, keď ste jej otvorili.','She tried to hurry when you opened them.','sad','rest',3,'hall'];
+    b=['Na druhej strane','On the other side','Cez dvere ešte počuť, ako sa ospravedlňuje.','You can still hear her apologising through the doors.'];
+   }
+  }else if(r?.id===M){
+   a=[W,r.hope?'Myslel si, že naňho počkáme.':'Už bol tak blízko.',r.hope?'He thought we’d wait for him.':'He was so close.','sad'];
+   b=r.breaks>1?['Zaváhanie','Hesitation','Keď prestal bežať, ešte bol čas otvoriť.','When he stopped running, there was still time.']:
+    ['O sekundu skôr','A second too soon','Prestaneš počuť jeho kroky.','His footsteps go quiet.'];
+  }else if(r?.id===F && r.hope){
+   a=has(G)?[G,'Len aby sa jej tie kvety nepolámali.','I hope her flowers are all right.','sad']:[W,'Aj ona nám uverila.','She trusted us, too.','sad'];
+   b=['Krok od dverí','A step away','Ďalší výťah je ešte na ôsmom.','The other lift is still on the eighth floor.'];
+  }else if(this.boards===3){
+   if(this.flower<0)this.flower=this.t+.22;
+   a=[F,'Páčia sa vám? Jedna je vaša.','Do you like them? One’s for you.','warm','reach',2.8,'hall'];
+   if(this.beats.has('gift'))a=[G,'Takú som nedostala už roky.','It’s been years since I got one.','warm','rest',3,'hall'];
+   if(this.beats.has('gift2'))a=this.shamed?[M,'A ja som chcel zavrieť…','And I wanted to close the doors…','sad','rest',3,'down']:[W,'Tá vám pristane.','It suits you.','warm','rest',3,'hall'];
+   this.react(G,'laugh',this.beats.has('gift')?'rest':'reach',3,'hall');this.react(T,'warm','rest',3,'hall');this.react(W,'warm','rest',3,'hall');this.react(M,'warm','rest',3,'hall');
+   b=['O poschodie vyššie','One floor up','Niekto dobieha. Tentoraz dvere podrží muž v obleku.','Someone’s running. The man in the suit holds the door.'];
+  }else if(has(G)){
+   a=this.redeemed&&has(M)?[M,'Na ktoré poschodie vám ju odnesiem?','Which floor shall I carry it to?','warm','rest',3,'hall']:
+   [G,'Ďakujem, že ste mali so mnou trpezlivosť.','Thank you for being patient with me.','warm'];
+   this.react(W,'warm','rest',3,'hall');this.react(G,'warm','rest',3,'hall');
+   b=this.redeemed?['Medzi poschodiami','Between floors','Jej ťažkú tašku drží muž, ktorý chcel zavrieť.','The man who wanted to leave is carrying her bag.']:
+    ['Kúsok spolu','A little way together','Po prvý raz sa prestala ospravedlňovať.','At last, she stops apologising.'];
+  }else if(has(F)){
+   a=[F,'Nevadí, že som vás zdržala?','You don’t mind that I held you up?','anxious'];
+   b=['Voňavá cesta','Going up','Na chvíľu celý výťah vonia pivonkami.','For a moment, the whole lift smells of peonies.'];
+  }else if(has(M)){
+   a=[M,this.mansNear?'Naozaj, ešte raz vďaka.':'Stihnem to. Vďaka vám.',this.mansNear?'Seriously, thanks again.':'I’ll make it. Thanks to you.','warm'];
+   b=r?.id===G?['O jedného viac','One more passenger','On sa usmieva. Žena v žltom ešte hľadí na dvere.','He smiles. The woman in yellow keeps watching the doors.']:
+    ['V poslednej chvíli','Just in time','Vo výťahu sa ešte ktosi snaží chytiť dych.','Someone in the lift is still catching his breath.'];
+  }else{
+   a=[T,'Asi pôjdu pešo.','Guess they’ll walk.','anxious'];
+   b=['Odchod','Going up','Výťah sa pohne.','The lift moves.'];
+  }
+  this.finish(a,b);
+ }
+ finish(line,epilogue){
+  this.mode='coda';this.held=false;this.speed=0;this.end=epilogue;
+  this.say(...line);this.credits=0;this.sound(this.door<.02?'close':'chime');
+ }
+ tick(dt){
+  this.age+=dt;
+  if(this.mode==='coda'){
+   this.credits+=dt;
+   if(this.credits>=3.55){this.mode='end';this.sound('chime')}
+   return;
+  }
+  if(this.mode!=='play')return;
+  this.t+=dt;
+  for(const p of this.people){
+   if(p.exit===null||p.gone)continue;
+   const elapsed=this.t-p.exit;
+   if(p.protest&&elapsed>.65&&elapsed<3.5&&Math.floor((elapsed-.65)*2.7)!==Math.floor((elapsed-.65-dt)*2.7))this.sound('step');
+   if(elapsed>=EXIT_DURATION){p.inside=false;p.gone=true}
+  }
+  if(!this.walkout){
+   if(this.reopens&&this.t-this.lastReopen>6)this.clearReopens();
+   if(this.reopens>=2)this.objectToBlocking();
+   if(this.next!==null&&this.t>=this.next&&this.last.id<F&&this.t<57&&this.reopens<2){
+    this.startRunner(this.last.id+1);
+   }
+   if(this.runner)this.arrival(dt);
+   if(this.t>=61||this.last?.id===F)this.endOfQueue();
+   if(this.last?.id===M&&this.people[M].inside)this.mansNear=this.last.near;
+   // No timeout can strand a passenger in a narrow gap.
+   if(this.t>70){
+    const count=this.waiting().length;
+    const timeNeeded=OPEN_DELAY+(count-1)*EXIT_INTERVAL+EXIT_DURATION+.25;
+    if(count&&this.t>=RIDE_LIMIT-timeNeeded)this.beginWalkout();
+   }
+  }
+  if(this.walkout){
+   if(this.runner)this.arrival(dt);
+   this.walkOut();
+   if(this.mode!=='play')return;
+  }
+  const open=this.walkout!==null||this.held||this.t<this.ready||this.t<this.safe||this.t<this.pulse;
+  const target=open?.75:-.316,was=this.speed;
+  this.speed=mix(this.speed,target,min(1,dt*19));
+  const before=this.door;
+  this.door=clamp(this.door+this.speed*dt);
+  if(this.door===1)this.speed=0;
+  if(before===1&&this.door<1)this.sound('slide');
+  if(was<-.03&&this.speed>=-.03)this.sound('reverse');
+  if(this.door===0){this.close();return}
+  if(this.t>=RIDE_LIMIT&&!this.walkout&&this.people.every(p=>!p.inside)){
+   this.finish([6,'Ticho.','Silence.'],['Otvorené','Still open','Dvere zostali otvorené. Všetci ostatní už odišli.','The doors are still open. Everyone else has gone.']);
+  }
+ }
+}
+
+// Artwork. Coordinates are in the lift's local space with the origin over the threshold.
+const $=id=>document.getElementById(id);
+const canvas=$('scene'),ctx=canvas.getContext('2d',{alpha:false});
+let c=ctx,U=1200,H=560,D=315,ratio=1,wall,hall,leaf,grain;
+const motion=matchMedia('(prefers-reduced-motion: reduce)').matches?0:1;
+const ink='#201d2b',cream='#fff0ce';
+function box(x,y,w,h,fill){c.fillStyle=fill;c.fillRect(x,y,w,h)}
+function oval(x,y,rx,ry,fill,edge,width=1,rotation=0){
+ c.beginPath();c.ellipse(x,y,rx,ry,rotation,0,PI*2);paint(fill,edge,width);
+}
+function paint(fill,edge,width){if(fill){c.fillStyle=fill;c.fill()}if(edge){c.strokeStyle=edge;c.lineWidth=width;c.stroke()}}
+function round(x,y,w,h,r,fill,edge,lw=1){
+ c.beginPath();c.roundRect(x,y,w,h,r);paint(fill,edge,lw)
+}
+function line(points,color,lw=1,closed=false){
+ c.beginPath();c.moveTo(points[0],points[1]);
+ for(let i=2;i<points.length;i+=2)c.lineTo(points[i],points[i+1]);
+ if(closed)c.closePath();paint(null,color,lw);
+}
+function poly(points,fill,edge,lw=1){
+ c.beginPath();c.moveTo(points[0],points[1]);
+ for(let i=2;i<points.length;i+=2)c.lineTo(points[i],points[i+1]);
+ c.closePath();paint(fill,edge,lw)
+}
+const paths=new Map();
+function path(d,fill,edge,lw=1.6){
+ let shape=paths.get(d);if(!shape){shape=new Path2D(d);paths.set(d,shape)}
+ if(fill){c.fillStyle=fill;c.fill(shape)}
+ if(edge){c.lineWidth=lw;c.strokeStyle=edge;c.stroke(shape)}
+ return shape;
+}
+function gradient(g,colors){
+ colors.forEach((v,i)=>Array.isArray(v)?g.addColorStop(v[0],v[1]):g.addColorStop(i/(colors.length-1),v));return g;
+}
+function lin(x,y,X,Y,...colors){return gradient(c.createLinearGradient(x,y,X,Y),colors)}
+function vgrad(y,Y,...colors){return lin(0,y,0,Y,...colors)}
+function hgrad(x,X,...colors){return lin(x,0,X,0,...colors)}
+function glow(x,y,r,color){
+ box(x-r,y-r,2*r,2*r,gradient(c.createRadialGradient(x,y,0,x,y,r),[color,color.slice(0,7)+'00']))
+}
+function save(x=0,y=0,sx=1,sy=sx,ang=0){c.save();c.translate(x,y);if(ang)c.rotate(ang);c.scale(sx,sy)}
+function back(){c.restore()}
+function clip(x,y,w,h){c.beginPath();c.rect(x,y,w,h);c.clip()}
+function offscreen(f){
+ const layer=document.createElement('canvas');layer.width=canvas.width;layer.height=canvas.height;
+ c=layer.getContext('2d');setup();f();c=ctx;return layer;
+}
+function setup(){c.setTransform(ratio,0,0,ratio,canvas.width/2,0);c.lineJoin='round';c.lineCap='round'}
+function mount(){
+ const b=canvas.getBoundingClientRect();
+ if(b.width<2||b.height<2)return false;
+ const aspect=b.width/b.height;
+ U=max(661,H*aspect);ratio=min(2.5,max(1.05,devicePixelRatio*b.height/H),2200/U);
+ D=min(316,U*.314);
+ canvas.width=Math.round(U*ratio);canvas.height=Math.round(H*ratio);
+ // Small phone screens show more of the walls by bringing the passengers inward.
+ hall=offscreen(drawHall);wall=offscreen(drawWall);leaf=offscreen(drawLeaf);
+ grain=document.createElement('canvas');grain.width=180;grain.height=180;
+ let q=grain.getContext('2d'),img=q.createImageData(180,180);
+ for(let i=0;i<img.data.length;i+=4){const f=Math.random()>.5?255:24;img.data[i]=img.data[i+1]=img.data[i+2]=f;img.data[i+3]=Math.random()*14}
+ q.putImageData(img,0,0);grain=ctx.createPattern(grain,'repeat');setup();
+ return true;
+}
+function plant(x,y,s){
+ save(x,y,s);
+ for(let i=0;i<15;i++){
+  const side=i%2?-1:1,ang=(i/14)*1.17+.02;
+  save(0,-29,side*(.72+(i%3)*.13),.79+(i%4)*.1,side*ang);
+  path('M0 5 Q-11 -64 23 -83 Q12 -71 10 -43 Q9 -19 0 5', ['#36504a','#597057','#284543','#526557'][i%4]);
+  path('M0 0 Q1 -51 21 -81',null,'#bdae64ae',1.2);back();
+ }
+ path('M-25 -45L-17 0H17L25 -45Z',hgrad(-24,24,'#633f39','#b56947','#de9a64','#87513e'),'#503330',1.4);
+ round(-27,-47,54,9,2,'#d58b57','#74453a');line([-16,-3,15,-3],'#efa85b',2);back();
+}
+function drawHall(){
+ save(0,0,D/316,1);
+ box(-333,48,666,500,vgrad(60,490,'#ac6948','#efbe81','#ffd891','#a85a37'));
+ // Glazed doors at the street end, and a skyline behind them.
+ box(-152,120,304,205,vgrad(140,321,'#e19869','#ffdb95','#f9d996'));
+ box(-106,173,212,143,vgrad(171,304,'#92b9b4','#fee0a0','#fff3ba'));
+ for(let i=0;i<18;i++){
+  let h=24+(i*41)%54,x=-105+i*12;
+  box(x,312-h,13,h,'#ad976f80');box(x+1,315-h,2,h-4,'#ffe7ae88');
+ }
+ oval(56,206,25,25,'#fff6bb');
+ for(let s of [-1,1]){
+  save(0,0,s,1);
+  box(0,169,112,6,'#68504a');box(0,210,111,3,'#81634f');box(0,290,115,3,'#7c5546');
+  for(let i of [1,37,77,107]){
+   box(i-2,170,5,146,'#5e5147');box(i+2,170,2,146,'#fff4bd');
+  }
+  box(10,259,3,21,'#987150');box(0,313,125,5,'#654c47');
+  // Converging wall panels
+  poly([110,148,340,42,340,439,110,319],lin(119,240,328,270,'#d09a67','#e9b474','#ac6344'));
+  poly([110,270,340,296,340,439,110,319],vgrad(272,422,'#795249','#492f34'));
+  for(let [y1,y2,l,col] of [[169,80,5,'#573e37'],[175,91,3,'#ffc777'],[266,285,4,'#ffde92'],[271,294,6,'#5a3d3b'],[275,301,2,'#cc8154'],[316,425,5,'#463136'],[308,402,2,'#a86849']])line([110,y1,340,y2],col,l);
+  for(let x of [115,143,190,272]){
+   const y=165-(x-115)*.4,base=318+(x-115)*.48,k=(x-65)/63;
+   box(x,y,6*k,base-y,hgrad(x,x+6*k,'#7e5142','#fac37c','#b47550'));
+   line([x-1,y,x-1,base],'#55393c',1.7);
+  }
+  for(const [x,w] of [[121,20],[154,32],[211,59]]){
+   const b=312+(x-110)*.48,l=173-(x-110)*.42;
+   if(s===-1&&x===211){
+    poly([x,l+27,x+w,l+7,x+w,b-75,x,b-70],'#855340','#513537',3);
+    poly([x+5,l+31,x+w-5,l+14,x+w-5,b-83,x+5,b-77],'#ffcf84');
+    poly([x+6,b-119,x+28,b-162,x+36,b-130,x+54,b-148,x+54,b-83,x+6,b-78],'#47625a');
+    oval(x+42,l+48,8,11,'#cc7142');
+   }else{
+    poly([x,l+19,x+w,l+16-w*.32,x+w,b+w*.48,x,b],'#674338','#714936',2);
+    poly([x+3,l+24,x+w-3,l+24-w*.37,x+w-3,b+w*.48-3,x+3,b-3],hgrad(x,x+w,'#243b3b','#48615a','#304746'));
+    poly([x+6,l+29,x+w-5,l+29-w*.37,x+w-5,243,x+6,244],'#577366','#a49367',1.5);
+    box(x+w*.68,269,2,11,'#f8cb79');
+   }
+  }
+  for(const x of [144,194,285]){
+   const y=215-(x-146)*.23,k=x/200;
+   box(x-3*k,y-14*k,10*k,36*k,'#795041');
+   round(x-3*k,y-12*k,8*k,29*k,1.5,'#fff5b4');
+   glow(x,y,43*k,'#ffcd68a3');
+  }
+  back();
+ }
+ // Coffered ceiling
+ poly([-338,59,338,59,110,167,-110,167],vgrad(58,167,'#79473d','#c38b63','#d69965'));
+ for(let i=0;i<4;i++){
+  const y=86+i*21,w=326-(y-62)*2.08;
+  line([-w,y,w,y],'#845442',3);line([-w,y+2,w,y+2],'#e6a66f',1.6);
+ }
+ for(let s of [-1,1])line([s*171,60,s*55,167],'#67463b',3);
+ for(let [y,w] of [[102,74],[134,50],[153,32]]){
+  round(-w/2,y-2,w,6,3,'#fff3b1','#653b2e',1);
+  glow(0,y,w*.8,'#ffce658a');
+ }
+ // Polished sunlit floor
+ poly([-112,318,112,318,345,427,345,543,-345,543,-345,427],vgrad(311,530,'#f2b877','#b87651','#e2a261','#8a5847'));
+ for(let j=0;j<12;j++){
+  const x=-118+j*21;
+  poly([x,319,x+9,319,(x+14)*2.7,516,x*2.7,516],j%2?'#ffde965c':'#833e3021')
+ }
+ for(let i=-6;i<=6;i++)line([i*27,318,i*105,530],'#45293255',1.45);
+ for(const y of [327,343,365,397,445,518]){line([-330,y,330,y],'#532d2c68',1);line([-330,y+1.6,330,y+1.6],'#ffce8280',1)}
+ for(let i=0;i<4;i++){
+  const y=335+i*39;
+  poly([330,y-51,330,y-34,-305,y+71,-320,y+47],'#ffe7a74f');
+ }
+ oval(-232,406,71,7,'#33233166');plant(-244,401,1.13);
+ oval(149,340,44,4,'#38253873');plant(149,339,.71);
+ // Ambient light shafts
+ poly([53,171,94,174,-34,487,-315,510],'#ffdc8360');
+ glow(29,237,192,'#ffefa774');
+ box(-320,70,640,440,hgrad(-320,320,'#29182582','#32162000','#56322300','#2c192872'));
+ box(-320,63,640,90,vgrad(63,153,'#2c191fd1','#482b1600'));back();
+}
+
+function drawWall(){
+ const w=U*.5,d=D;
+ for(let sign of [1,-1]){
+  save(0,0,sign,1);
+  box(d,0,w-d+1,H,hgrad(d,w,'#141d24','#233036','#161e27','#203038','#192630'));
+  const r=w-d;
+  // Fluted enameled panels, brass trim and handrails
+  for(let i=0;i<r;i+=13){box(d+i,0,2,H,'#0c1824a1');box(d+i+2,0,2,H,'#5473733d')}
+  for(let x of [d+52,w-33]){
+   box(x,0,4,H,'#040f19');box(x+1,0,1.4,H,'#916842');
+   box(x+7,0,1.4,H,'#b68c52');
+  }
+  for(let y of [65,379]){
+   box(d,y,r,8,vgrad(y,y+8,'#f7cf80','#8f6843','#30242b'));
+   box(d,y+11,r,1.4,'#a47944');
+  }
+  round(d,420,r+10,20,5,vgrad(420,440,'#604536','#ffcf7e','#ae8051','#573930','#af8654'),'#10161b',2);
+  // Sconces
+  const x=d+r*.7;
+  save(x,118,clamp(r/250,.54,1.15),1);
+  path('M-25 -56L0 -78 25 -56V54L0 77 -25 54Z','#192328','#936a47',2);
+  round(-19,-56,38,116,7,hgrad(-20,20,'#986640','#ebc077','#8e5c40'),'#271e22',2);
+  round(-15,-46,30,96,5,hgrad(-15,15,'#ed984a','#fff3b1','#fff4ba','#e89745'));
+  for(let x of [-10,10])box(x,-45,1.5,94,'#c18248');
+  for(let y of [-51,45])round(-21,y,42,6,2,'#b18350','#5d4034',1.8);
+  glow(0,0,106,'#ffb74e6a');glow(0,0,62,'#ffcc6a4f');back();
+  // Recessed door jamb
+  box(d-1,0,47,H,hgrad(d,d+46,'#0d151e','#51342c','#f5c074','#946040','#603c31','#c2945a','#422c30','#151923'));
+  box(d+12,0,2,H,'#ffd991');box(d+21,0,3,H,'#492d2d');
+  box(d+30,0,3,H,'#282126');box(d+35,0,1,H,'#e1ae6d');
+  // Corner fan details
+  for(let j=0;j<3;j++)line([d-j*18-70,78,d+7,155+j*18],j===0?'#52332b':'#ac7649',2.4);
+  back();
+ }
+ box(-d-44,0,d*2+88,82,vgrad(0,82,'#151921','#303236','#20252a','#0d141a'));
+ for(let y of [4,68,73]){
+  box(-d-37,y,d*2+74,y===73?5:1.75,hgrad(-d,d,'#785235','#cf985a','#fed991','#d89951','#855637'));
+ }
+ box(-d,79,d*2,8,vgrad(79,87,'#0f131b','#312933'));
+ for(let s of [-1,1]){
+  save(0,0,s,1);
+  for(let [i,y] of [22,29,36,43,50].entries()){
+   const w=min(d-26,217)-abs(2-i)*20;
+   line([75,y,w,y],i===2?'#e1b779':'#96693f',i===2?2:1.6);
+  }
+  poly([99,36,109,26,119,36,109,46],'#ae7949','#d6ac6c',1);
+  poly([103,36,109,30,115,36,109,42],'#463433');back();
+ }
+ round(-76,6,152,61,13,'#110f13','#a2744b',2.4);round(-70,11,140,51,9,'#23191a','#513734',1.8);
+ // Threshold
+ box(-d,500,d*2,29,vgrad(500,529,'#433034','#d8b27b','#40302d','#c29965','#472a27','#d1a26d'));
+ for(let i=0;i<4;i++){box(-d,502+i*7,d*2,2,'#3b2b2c');box(-d,504+i*7,d*2,1.2,'#ffda88')}
+ box(-w,529,U,45,vgrad(529,570,'#2e2f35','#151d26'));line([-d,529,d,529],'#583a2e',2);
+ poly([-65,529,65,529,126,561,-126,561],'#ccb78020');
+ for(let s of [-1,1])line([s*d,529,s*(d+51),560],'#b88f55',2);
+}
+function drawLeaf(){
+ const d=D;
+ box(0,72,d+1,435,hgrad(0,d,'#332c34','#54423b','#b07c4a','#845c3e','#554235','#27252a'));
+ box(0,72,d,430,vgrad(75,504,'#0b1118ad','#d5aa640e','#f9d88712','#080f1c99'));
+ for(let i=2;i<d;i+=4)box(i,78,1,424,'#fbe1a015');
+ for(const x of [6,12,22,d-23,d-27]){
+  box(x,80,2,422,'#2f2227bd');box(x+2,80,1.35,422,'#eebe76a4')
+ }
+ for(let i=0;i<3;i++){
+  const n=33+i*7;
+  line([n,503,n,170+i*13,d*.5,107+i*15,d-n,170+i*13,d-n,503],'#edc27a70',1.6);
+ }
+ box(0,80,5,423,'#1b191e');box(4,80,2,423,'#fbcd83');
+ line([0,318,60,258,0,198],'#3e2d2a',4);line([0,309,51,258,0,207],'#eec984cf',2);
+ poly([0,292,34,258,0,224],'#543831','#cb9d65',1.6);
+ poly([0,282,23,258,0,234],'#bd9057');
+}
+function decor(g,t){
+ const open=g.door,edge=D*open;
+ c.drawImage(wall,-U/2,0,U,H);
+ save();clip(-D,82,D*2,418);
+ for(let sign of [-1,1]){
+  save(0,0,sign,1);
+  const x=edge;
+  if(open<1){
+   c.drawImage(leaf,x-U/2,0,U,H);
+   box(x-21,82,21,418,hgrad(x-21,x,'#2a192100','#261a258c'));
+  }
+  back();
+ }
+ back();
+ // Backlit floor indicator
+ const up=g.mode==='coda'&&open<.05||g.mode==='end'&&open<.05;
+ const led='#ffbe68',light=sin(t*3)*.10+.9;
+ save(0,0);c.shadowBlur=10;c.shadowColor='#ff8737';
+ c.globalAlpha=up?.9+.1*sin(t*9):.95;
+ poly([-40,38,-24,22,-8,38,-15,38,-15,48,-33,48,-33,38],led);
+ c.globalAlpha=light;
+ const digit=up?min(3,1+Math.floor(g.credits*0.68)):0;
+ for(let k of [0,1,2,3,4,5,6]){
+  const lit=['012345','12','01346','01236'][digit].includes(k);
+  let [x,y,angle]=[[24,20,0],[35,28,PI/2],[35,45,PI/2],[24,53,0],[13,45,PI/2],[13,28,PI/2],[24,36,0]][k];
+  save(x,y,1,1,angle);let l=angle?7.4:10.1;
+  poly([-l,0,-l+2,-2.1,l-2,-2.1,l,0,l-2,2.1,-l+2,2.1],lit?led:'#3c2b21');back();
+ }
+ back();
+}
+
+// Character palette: skin, shadow, reflected light, hair and jacket.
+const palette=[
+ ['#e89568','#ab5350','#ffd28b','#321f2a','#df912d','#934037','#ffc95a'],
+ ['#cb7551','#783b40','#f4ac6c','#1d1b2b','#278487','#1a454f','#70b8a4'],
+ ['#dd8864','#934950','#ffbd7d','#392637','#314664','#1a253e','#597187'],
+ ['#eda981','#ae6261','#ffd694','#b8a9ad','#8c4362','#492a48','#c86b72'],
+ ['#a85e47','#693440','#e3965d','#2d1f31','#519975','#265657','#a7c982']
+];
+function hairBack(i){
+ if(i===W){
+  path('M-34 -43C-79 -12 -42 10 -77 46Q-89 66 -72 84L-15 93 41 83Q59 58 45 34C41 12 65 -9 43 -46Z','#30202b',ink,2.7);
+  path('M-52 -30Q-73 -16 -68 9Q-57 32 -74 46Q-85 58 -78 68Q-78 58 -66 51Q-48 38 -54 12Z','#724038');
+  oval(-33,-62,38,33,'#472430',ink,2);
+  path('M-69 -52Q-82 -96 -32 -99Q-2 -99 7 -72C-12 -103 -60 -91 -69 -52','#a95637');
+  path('M-62 -76Q-34 -102 -9 -78M-66 -54Q-61 -77 -32 -83',null,'#794232',4);
+  path('M-63 -46Q-37 -65 -11 -51',null,'#df9648',6);
+ }else if(i===G){
+  oval(-42,-39,28,30,'#a4949c','#4f3848',2.2);oval(-47,-43,17,21,'#c7bdad');
+  oval(-6,-9,57,62,'#a59aa2','#594553',2.5);
+ }else if(i===F){
+  path('M-35 -52Q-62 -36 -61 -5L-71 101Q-35 132 49 93L52 -16Q37 -79 -35 -52Z','#281e30',ink,3);
+  path('M-33 -49Q-68 -72 -72 -40Q-75 -6 -85 23Q-42 14 -33 -49Z','#462738',ink);
+ }else{
+  oval(-4,-9,50,59,i===M?'#42293b':'#1f1b2c',ink,2);
+ }
+}
+function hairFront(i){
+ if(i===W){
+  path('M-38 12Q-63 7 -59 -30C-57 -70 2 -89 36 -56Q63 -40 47 -9Q30 -25 24 -42Q13 -16 -23 -12Q-36 -8 -34 17Q-42 10 -38 1Z','#42232c',ink,2);
+  path('M-54 -23Q-42 -68 5 -61L22 -51Q-23 -62 -54 -23M-39 -14Q1 -22 18 -44Q-17 -20 -39 -29Z','#7e4033');
+  path('M-20 -66Q8 -78 33 -55Q54 -42 47 -16Q46 -40 30 -47Q12 -66 -20 -66','#e68844');
+  path('M23 -48C9 -16 -32 -18 -33 -1Q-32 -19 -20 -21Q11 -34 23 -48','#291c2b');
+  path('M-3 -38Q-23 -18 -22 -3T-29 28',null,'#40212b',3);
+  path('M-39 -26Q-49 -7 -41 7T-43 31',null,'#261e2b',2.5);
+  oval(-32,23,5,5,'#ffec9d','#8f4e3a');oval(-32,35,7,10,null,'#ffca6c',3);oval(-29,30,1.8,3.8,'#fff5b4');
+ }else if(i===T){
+  path('M-48 18Q-61 8 -58 -29Q-47 -78 14 -64Q53 -63 53 -28Q42 -39 31 -33L35 -20Q17 -33 17 -38Q13 -23 -3 -20L-18 -14Q-16 -23 -19 -29Q-24 -13 -26 11Z','#1d1d2d',ink,2);
+  for(let n=0;n<11;n++){
+   const x=-55+n*10,y=-35-abs(sin((n+.2)*.34))*32;
+   oval(x,y,13+(n%3),14,n%3?'#24202f':'#272230');
+  }
+  path('M-47 -59Q-27 -90 4 -78Q19 -83 33 -68Q55 -67 57 -45Q36 -61 14 -58Q-4 -65 -6 -56Q-24 -66 -47 -59','#543041');
+  path('M-2 -78Q7 -80 16 -76M26 -69Q39 -71 45 -61M47 -58Q60 -49 58 -33',null,'#c76d41',3);
+  // Over-ear headphones
+  path('M-50 2Q-72 -86 -5 -84',null,'#121725',14);
+  path('M-48 -1Q-65 -86 -5 -82',null,'#cc5635',9);
+  path('M-42 -56Q-35 -79 -5 -82',null,'#ffb355',3.3);
+  save(-44,2,1,1,-.17);
+  round(-17,-24,36,53,14,'#742d35','#12192a',3);round(-21,-22,31,46,13,'#ea6033',ink,2.3);
+  round(-17,-20,20,40,9,'#b73c32','#fc9351',1.8);
+  line([-7,-10,-7,8],'#f99446',3.5);back();
+ }else if(i===M){
+  path('M-40 5Q-58 -1 -55 -32Q-55 -46 -40 -53Q-52 -60 -57 -74Q-28 -65 -6 -75Q33 -86 47 -55L51 -20L45 -14L32 -40Q8 -29 -22 -39L-26 10L-32 10L-34 -3Z','#402939',ink,2.2);
+  path('M-45 -63Q-8 -68 8 -71Q31 -71 35 -56Q15 -66 -9 -55Q-29 -48 -45 -63M-51 -33L-35 -13L-40 -40Z','#74504a');
+  path('M-42 -70C-11 -64 10 -94 39 -66L48 -48Q33 -69 12 -71Z','#d68652');
+  path('M-49 -29L-29 -17L-31 0L-44 -9Z','#ab9084');
+  path('M-37 33Q-8 64 28 49L47 33Q43 57 21 63L-7 58L-32 43Z','#57334452');
+ }else if(i===G){
+  path('M-34 7C-49 -1 -64 -38 -43 -57Q-19 -83 17 -69Q58 -62 52 -15Q33 -21 19 -47Q8 -23 -23 -18L-29 3Z','#c6bdba','#564956',2);
+  path('M-48 -24Q-36 -73 15 -60Q-17 -68 -31 -58Q-54 -44 -48 -24M18 -51Q-2 -26 -28 -25Q-4 -21 16 -38Z','#fff0d3');
+  path('M-23 -63Q20 -86 44 -49Q27 -65 20 -56Q-4 -66 -23 -63','#fff4d7');
+  path('M-32 -58Q-15 -69 4 -61M-40 -38Q-25 -50 -10 -46',null,'#a99fa7',3.2);
+  oval(-33,23,5.3,5.3,'#ffdfac','#77495a',1.5);
+ }else{
+  path('M-42 7Q-64 -21 -52 -49Q-39 -71 -7 -70Q54 -78 52 -16Q29 -38 27 -48L25 -21Q-7 -25 -21 -36L-29 26Z','#322032',ink,3);
+  path('M-53 -45Q10 -97 47 -44Q9 -79 -47 -34Z','#df6450');
+  path('M-22 -67Q31 -83 47 -52Q16 -75 -22 -67','#d48046');
+  oval(-32,25,4,7,'#ffcc7b');
+ }
+}
+function eye(x,y,k,side,i,state,dir,blink,down){
+ const mad=['angry','annoyed'].includes(state),joy=['laugh','warm'].includes(state),sad=['sad','anxious'].includes(state),surprise=state==='shocked';
+ const h=(surprise?1.38:i===G?.68:state==='laugh'?.3:state==='annoyed'?.62:1)*(1-blink);
+ save(x,y,k,1);
+ if(h>.35){
+  save(0,0,1,h);
+  path('M-10 1 Q-2 -10 10 -1 Q9 5 1 5Q-6 5 -10 1','#ffedcf');
+  save();c.clip(new Path2D('M-10 1 Q-2 -10 10 -1 Q9 5 1 5Q-6 5 -10 1'));
+  const pupil=dir*4.8;
+  if(down)c.translate(0,3.8);
+  oval(pupil,.2,4.7,6.1,i===W?'#2a4b46':'#442633');
+  oval(pupil,.2,3.1,5.5,ink);
+  oval(pupil+1.6,-2,1.45,1.5,'#fffbed');back();
+  path('M-10 1Q-2 -10 10 -1',null,ink,i===W||i===F?2.7:2);
+  if(i===W||i===F)line([side*8,-2,side*13,-4],ink,2);
+  back();
+ }else path(joy?'M-10 1Q0 -7 10 1':'M-10 0Q0 5 10 0',null,ink,2.5);
+ const tilt=mad?side*-.42:sad?side*.36:side*.03;
+ save(0,-12-(surprise?7:joy?2:0)-(state==='curious'&&side<0?6:0),1,1,tilt);
+ path('M-10 1Q0 -5 10 0',null,i===G?'#73575d':'#3b2029',i===M?5.4:i===T?4:3.2);back();
+ if(i===G||i===M)path('M-7 8Q0 11 6 8',null,'#76363f80',1.35);
+ back();
+}
+function head(i,state,dir,t,speak,turn,closed,pose,down){
+ const [skin,shadow,rim,hair]=palette[i],ang=(state==='sad'?.13:state==='angry'?.092:state==='curious'?-.084:state==='laugh'?-.1:0)+(pose==='watch'?.14:0)+motion*sin(t*2+i)*.017;
+ save(0,0,1,1,ang);
+ const face=i===M?'M-40 -37Q-33 -64 8 -59Q43 -56 45 -22L48 25Q49 50 32 59L14 64L-18 54Q-37 48 -40 22Z':
+ i===T?'M-41 -33Q0 -71 39 -38Q54 -22 46 12L45 28Q36 52 16 55Q-20 53 -36 28Z':
+ 'M-44 -21Q-34 -66 13 -56Q51 -51 47 -9Q45 6 48 16C47 38 27 57 13 57Q-15 54 -31 32Q-47 21 -44 -21Z';
+ const shape=path(face,skin,ink,2.2);
+ save();c.clip(shape);
+ path('M-53 -47L9 -31Q-25 -14 -17 15Q-17 42 13 56L-22 60L-56 37Z',shadow);
+ path('M41 -41L58 -2L51 43L20 60Q47 36 42 12Q49 -7 31 -36Z',rim);
+ oval(0,16,13,6,'#dd52434d');oval(40,13,8,5,'#ee6d484d');
+ if(state==='sad'||state==='shocked')oval(-4,14,10,3,'#bb3a4044');
+ back();
+ path('M-30 2C-43 -17 -57 0 -45 15Q-40 24 -31 19',skin,ink,1.8);
+ path('M-44 5Q-42 -2 -37 8L-38 14',null,shadow,3.5);
+ hairFront(i);
+ // Independent eye lines let the cast look at one another or turn to the player.
+ save(turn,pose==='watch'?5:0);
+ eye(-3,-1,1,-1,i,state,dir,closed,down);eye(31,-3,.83,1,i,state,dir,closed,down);
+ path('M17 0Q17 10 23 14L15 17L10 15',shadow,'#8e4542',1.18);
+ if(i===M)path('M16 -5L25 15L17 17',null,'#69353a',1.7);
+ if(i===G){
+  line([-33,-4,-20,0],'#543643',2.7);
+  for(let [x,y,w] of [[-4,2,15.5],[32,0,13]]){oval(x,y,w,13.2,'#efe5c323','#563345',3);line([x-8,y-6,x-3,y-9],'#fff4d8b8',1.85)}
+  path('M11 1Q16 -3 19 0',null,'#593548',2);
+  path('M4 20Q-3 25 -2 32M33 18L38 27',null,'#965357',1.6);
+ }
+ const joy=state==='warm'||state==='laugh',mad=state==='angry'||state==='annoyed',worried=['anxious','sad','shocked'].includes(state);
+ const lip=i===W||i===F?'#87313b':'#5a2c30';
+ save(15,i===M?34:i===G?31:30,1,1,-.05);
+ const talk=speak?(.5+sin(t*19)*.36+cos(t*27)*.14):0;
+ if(state==='shocked'||talk>.12||state==='laugh'||state==='angry'){
+  const high=state==='laugh'?1.1:state==='shocked'?.72:mad?.79:.32;
+  save(0,0,joy?1.12:state==='shocked'?.55:.85,high+talk*.72);
+  path(joy?'M-12 -3Q0 1 12 -4Q8 10 -1 9Q-7 8 -12 -3Z':'M-11 0Q-5 -7 6 -5Q12 -4 11 2L8 6Q-10 9 -11 0Z','#592334','#522331',1.7);
+  path(joy?'M-10 -2Q1 1 10 -3L8 1Q1 5 -8 2Z':'M-9 -1Q-1 -6 8 -3L8 -1L-9 1Z','#fff0d9');
+  if(talk>.42||joy)oval(0,5,5,1.8,'#e47868');back();
+ }else{
+  path(joy?'M-12 -3Q-3 9 10 -1':mad||worried?'M-10 2Q-3 -5 10 1':'M-9 0Q-2 2 9 -1',null,lip,i===W?3.7:2.55);
+ }
+ if(i===W||i===F)line([-4,7,3,7],'#ae4743',1.4);
+ back();
+ if(i===M){
+  path('M-14 40L-11 43M-7 44L-5 48M1 49L2 52M8 51L9 54M16 52L16 55M24 50L24 53M32 46L32 49M38 40L38 43',null,'#74404b',1.7);
+ }
+ back();back();
+}
+
+function legs(i,stride,lift,scale){
+ const cloth=i===M?'#22304b':i===G?'#572d4b':i===F?'#244554':'#273244';
+ for(let j of [1,-1]){
+  const x=j*34,reach=j*stride,up=max(0,j*lift);
+  const kx=x+reach*.46+12*up,ky=341-11*up,fx=x+reach,fy=462-35*up;
+  let points=[j*30,238,kx,ky,fx,fy];
+  line(points,ink,47);line(points,j>0?cloth:'#1b2335',43);
+  line([j*31+17,257,kx+17,ky,fx+16,fy-12],j>0?'#697482':'#454e5c',3.3);
+  save(fx,fy,1,1,up*.55);
+  path('M-20 -7L16 -7Q22 2 37 4Q45 7 42 17L-19 17Z',i===T||i===F?'#efe2c7':'#392831',ink,3);
+  line([-18,13,39,13],i===T?'#b74b36':'#72423b',3);back();
+ }
+ if(i===G)path('M-58 184H58L77 341Q14 355 -77 345Z',cloth,ink,3);
+}
+function jacket(i){
+ const [skin,shadow,rim,hair,coat,dark,hi]=palette[i],isSuit=i===M;
+ path('M-19 29L-21 75L-44 97L4 135L45 88L23 73L22 34Z',skin,ink,2.4);
+ path('M-17 42Q-3 58 22 58L6 83L-20 73Z',shadow);
+ const shape=path('M-25 70Q-55 82 -72 91Q-89 102 -79 146L-66 182L-74 266Q-13 278 72 265L64 171L75 103Q70 86 31 76L21 68L8 88Z',coat,ink,3);
+ save();c.clip(shape);
+ path('M-64 75L-47 129L-43 186L-62 236L8 227L78 240L70 273L-100 277V71Z',dark);
+ path('M24 64Q74 76 81 110L71 204L57 167L49 99Z',hi);
+ path('M-44 149L-11 184L-45 166ZM-20 221L-60 232L-57 218Z',dark);
+ back();
+ if(isSuit||i===W||i===G){
+  if(isSuit){
+   path('M-17 73L7 78L23 70L42 87L21 203L-31 91Z','#fff2d6',ink,2);
+   path('M5 94L10 110L12 169L21 195L31 161L20 108L23 92Z','#b94536',ink,1.9);
+   path('M-21 62L11 83L-7 106L-35 77ZM22 66L11 83L29 102L32 75Z','#fff4d8','#725656',1.7);
+   path('M4 91L14 81L25 91L19 105L10 106Z','#eb6043','#522333',1.8);
+   path('M35 155L57 152L54 146L43 147Z','#fff1d2');line([32,157,58,154],ink,2.3);
+  }else if(i===W){
+   path('M-25 56Q-4 72 24 68L28 85L45 103L19 241L-39 99L-25 79Z','#223e42',ink,2);
+   path('M-27 56Q-4 71 25 63L27 85Q1 91 -27 76Z','#31605a',ink,1.7);
+   path('M-18 83L14 173L3 152L-23 91Z','#39605a');
+  }else{
+   path('M-28 68L31 72L49 106L9 190L-27 110Z','#5a2c46',ink,2);
+   path('M-26 57Q2 74 31 61L46 88L7 118L-33 86Z','#ef9b52','#784244',2.4);
+   path('M17 90L47 124L29 140L10 105L-36 81L-38 65Z','#f4be72','#a2574c',1.5);
+  }
+  path('M-24 64L-54 91L-38 106L-51 115L18 217Z',hi,ink,2.2);
+  path('M27 67L53 92L46 104L55 112L18 217Z',coat,ink,2);
+  path('M17 217L17 268M-51 115L-22 158',null,dark,3);
+  for(let n of [222,249])oval(8,n,4,4,'#e7b46b',ink,2);
+  if(i===W){
+   path('M-56 88Q-31 145 -37 277',null,'#3a2730',17);
+   path('M-56 88Q-31 145 -37 277',null,'#844239',12);
+   round(-51,127,18,22,4,'#673532','#ffd382',3);
+  }
+ }else if(i===T){
+  path('M-64 85Q-87 60 -34 51L-20 57Q-4 82 25 66L45 60Q76 86 38 116L16 126Q-53 119 -64 85Z',dark,ink,2.7);
+  path('M-73 80Q-90 67 -61 59Q-27 65 21 117L38 122Q-13 128 -60 96Z','#2e8584',ink,2);
+  path('M-59 70Q-15 80 7 114L-30 94Z','#4a9e96');
+  path('M26 114L43 66Q71 77 48 101Z',hi,ink,2);
+  for(let x of [-7,36]){
+   oval(x,117,4,4,ink);line([x,117,x-3,161],'#ffda9a',3);line([x-3,157,x-3,166],'#d35c39',5)
+  }
+  path('M-41 231L-12 195L34 195L54 234',null,dark,3.8);
+ }else{
+  path('M-26 61L3 78L30 63L42 92L16 177L-30 99Z','#ffddb1',ink,2);
+  path('M-29 65L14 146L-37 108Z',hi,ink,2);
+  path('M32 63L12 162L53 95Z',hi,ink,2);
+  path('M8 152L8 267',null,ink,2);
+  for(let n of [175,207,239])oval(19,n,4,4,'#ffb762','#76503b',1.8);
+ }
+}
+function flower(x,y,s,hue){
+ save(x,y,s);
+ for(let i=0;i<7;i++){
+  const t=i*.898;
+  oval(cos(t)*11,sin(t)*11,10,9,hue,'#832f42',1.25,t);
+ }
+ oval(0,0,10,10,'#ed8151','#be4541');oval(2,-1,6,6,'#ffe175');back();
+}
+function bouquet(x,y){
+ save(x,y);
+ for(let n of [-1,1]){
+  save(0,0,n,1);
+  path('M0 0L42 -95Q56 -52 0 0M0 0L62 -67Q70 -25 0 0','#43765b','#183d3c',2);
+  back();
+ }
+ path('M-59 -48L-11 43L12 44L57 -54L7 -25Z','#ffdb95','#772d37',2);
+ path('M-56 -44L44 -56L12 43Z','#e7a262');
+ for(let i=0;i<6;i++)flower([-34,-13,17,34,-13,17][i],[-61,-83,-78,-60,-47,-48][i],i%2?.92:1.04,['#ee7850','#efada0','#df4c48'][i%3]);
+ path('M-19 6L20 4L17 11L-12 15Z','#a33439');back()
+}
+function hand(pose,i,t){
+ const [skin,shadow,rim]=palette[i];
+ if(['wave','palm','reach'].includes(pose)){
+  save(0,0,.96,.96,pose==='wave'?sin(t*9)*.22*motion:pose==='reach'?1.32:.28);
+  path('M-9 10Q-16 4 -16 -12L-17 -33Q-16 -39 -12 -36L-9 -19L-10 -43Q-9 -50 -4 -45L-2 -23L0 -47Q2 -53 6 -47L5 -23L9 -40Q12 -44 15 -39L12 -12L21 -22Q30 -25 26 -16L15 5L8 11Z',skin,ink,1.9);
+  path('M-12 -17L-7 -4L10 5L-6 10Z',shadow);
+  path('M6 -3Q8 -11 15 -13',null,shadow,2.4);
+  line([12,-24,14,-38],rim,2);back();
+ }else{
+  if(pose==='phone'){
+   save(10,-15,1,1,.28);
+   round(-13,-49,30,61,4,'#15222d','#131623',2.7);round(-10,-47,23,49,3,'#33485b');
+   oval(3,-39,3,3,'#0c1826','#77989b',1.1);oval(3,-31,2,2,'#b3d5cb');
+   box(-12,-44,2,45,'#74caca');back();
+  }
+  path('M-14 -4Q-9 -20 1 -19L13 -12L16 2Q16 10 5 12L-7 10Z',skin,ink,2);
+  path('M0 -12Q6 -4 13 -4M1 -4L14 2M0 2L10 8',null,shadow,1.8);
+ }
+}
+
+function sleeve(i,side,pose,t,stride,running,bag){
+ const [skin,sh,rim,hair,coat,dark,hi]=palette[i],front=side<0;
+ let x=side*63,y=110,ex=side*82,ey=180,hx=side*80,hy=247,kind='rest';
+ if(running){ex=side*87-stride*.58;ey=172;hx=side*66-stride*1.35;hy=195+side*stride*.74}
+ if(!front && (pose==='palm'||pose==='wave'||pose==='reach')){
+  kind=pose;
+  if(kind==='reach'){ex=98;ey=164;hx=144;hy=161}
+  else {ex=113;ey=119;hx=119;hy=kind==='wave'?38:82}
+ }else if(front&&pose==='watch'){
+  ex=-70;ey=161;hx=14;hy=134;kind='watch';
+ }else if(!front&&i===T&&(pose==='phone'||!running)){
+  ex=88;ey=184;hx=107;hy=137;kind='phone';
+ }else if(!front&&i===F&&!running){ex=79;ey=183;hx=29;hy=166}
+ const set=[x,y,ex,ey,hx,hy];
+ line(set,ink,42);line(set,front?dark:coat,37);
+ line([x-6,y-6,ex-7,ey-5,hx-4,hy-4],front?coat:hi,19);
+ line([x+side*2,y-13,ex+side*13,ey-4],front?'#ffcd8438':hi,3.8);
+ const angle=Math.atan2(hy-ey,hx-ex);
+ save(hx,hy,1,1,angle);
+ if(i===M)round(-12,-16,11,32,1,'#faf1d4',ink,2);
+ line([-14,-17,-14,17],ink,2.4);
+ if(kind==='watch'){
+  round(-31,-17,13,35,3,'#6d4031',ink,1.8);
+  oval(-25,-4,12,12,'#ffdea2',ink,2.7);line([-25,-12,-25,-4,-19,0],ink,2);
+ }back();
+ if(front&&kind==='rest'){
+  if(i===M){
+   save(hx,hy,1,1,running?-.13*sin(t*9):0);
+   round(-19,0,38,25,4,null,ink,7);
+   round(-49,18,98,74,7,'#713c32',ink,3);round(-48,20,96,33,5,'#8e4a35',ink,2);
+   round(-8,45,17,14,2,'#d9aa5d',ink,2);
+   if(bag){round(-27,16,69,99,4,'#c89c63',ink,2);line([-24,32,38,32],'#f4cd83',5)}
+   back();
+  }
+  if(i===G&&bag){
+   save(hx,hy);
+   path('M-28 34Q-28 -29 0 -3Q20 5 17 42',null,ink,4);
+   round(-42,-15,21,79,10,'#ecb459','#483137',2);
+   path('M-31 34Q-60 -27 -22 5L-9 24Q4 -29 13 -7Q19 -4 -7 33Z','#5d884f',ink,1.6);
+   path('M-52 27L29 27L21 123L-43 123Z','#b77044',ink,2.7);
+   path('M-43 31L-33 113L18 113L26 32Z','#ecba72');
+   line([-26,34,-23,109],'#e79555',3.3);back();
+  }
+ }
+ if(!front&&i===F&&(running||kind==='wave'))bouquet(hx+3,hy);
+ handAt(hx,hy,kind,i,t);
+}
+function handAt(x,y,k,i,t){save(x,y);hand(k,i,t);back()}
+function person(g,i,x,y,s,side,options={}){
+ const p=g.people[i],t=g.age,now=g.t,fade=options.fade??1;
+ if(s<=0||fade<=0)return;
+ const walk=options.walk||0,run=options.run||0;
+ const stride=run*sin(walk)*(i===G?16:36),lift=run*cos(walk);
+ const pose=options.pose||(p.poseEnd>now?p.pose:i===T?'phone':'rest');
+ const face=options.face||(p.faceEnd>now?p.face:p.mood);
+ let gaze=(p.lookEnd>now?p.gaze:pose==='phone'?'down':'hall');
+ if(options.runner)gaze='you';
+ if(pose==='watch')gaze='down';
+ const talking=g.mode!=='start'&&g.line.id===i && now+(g.credits||0)-g.line.at<min(2.4,.48+g.line.sk.length*.049);
+ const direction=gaze==='hall'?.75:gaze==='down'?.38:-.28;
+ const phase=(t*1.12+i*4.74)%3.81;
+ const blink=motion?clamp(1-abs(phase-1.6)/.09):0;
+ const breath=motion*(sin(t*2.7+i)*1.5+run*abs(sin(walk))*6);
+ const nod=(gaze==='down'?7:face==='shocked'?-4:0)+motion*(talking?sin(t*9)*1.2:0);
+ const transfer=g.redeemed&&g.people[G].inside&&g.t-g.people[G].joined>1.3;
+ save(x,y,s*side,s);c.globalAlpha*=fade;
+ if(y+250*s<H)legs(i,stride,lift,s);
+ save(0,-breath,1,1,options.lean||0);
+ save((gaze==='hall'?3:-3)+run*3*sin(walk),nod,1,1,gaze==='down'?.105:0);
+ hairBack(i);back();
+ sleeve(i,1,pose,t,stride,run>.1,false);
+ jacket(i);
+ sleeve(i,-1,pose,t,stride,run>.1,i===G?!transfer:transfer);
+ if(i===F&&run<=.1&&pose!=='wave'){
+  const bx=pose==='reach'?-36:29;
+  bouquet(bx,172);handAt(bx,172,'rest',i,t);
+ }
+ if(i===G&&g.flower>=0&&(now-g.flower+g.credits)>1.2){
+  line([44,184,39,119],'#466854',4);flower(38,116,.97,'#ed7958');
+ }
+ save((gaze==='hall'?3:-3)+run*3*sin(walk),nod,1,1,gaze==='down'?.105:0);
+ head(i,face,direction,t,talking,gaze==='you'?-6:1,blink,pose,gaze==='down');back();
+ back();
+ back();
+}
+function layout(i){
+ const u=clamp((U-661)/535),k=mix(.72,1,u);
+ switch(i){
+  case W:return [-U*.366,206,1.58*k,1];
+  case T:return [U*.36,227,1.54*k,-1];
+  case M:return [D*.537,178,1.08*k,-1];
+  case G:return [-D*.525,239,.99*k,1];
+  case F:return [0,212,.98*k,-1];
+ }
+}
+function outside(g){
+ let r=g.runner;if(!r)return;
+ const i=r.id,preview=g.mode==='start',f=preview?.085:r.p;
+ let z=ease(f)*.49+.51*f,alpha=r.retreat==null?1:1-ease((g.t-r.retreat-1.2)/2.45);
+ const k=clamp(D/305,.73,1),tall=i===G?.91:1;
+ let s=(.42+z*.31)*tall;
+ const foot=415+z*85,x=(i===M?-.04:i===F?.13:-.09)*D*(1-f)+motion*sin(r.step)*5;
+ let y=foot-476*s;
+ if(r.retreat!=null)y+=7;
+ const steady=preview?0:r.speed;
+ save();clip(-D,80,D*2,423);
+ oval(x,foot,111*s,16*s,'#43223478');oval(x+21,foot+2,74*s,9*s,'#4021385c');
+ poly([x-44*s,foot,x+42*s,foot,x-12,503,x-108,503],'#41152e2d');
+ person(g,i,x,y,s,(i===F?-1:1)*(r.retreat!=null?-1:1),{runner:true,run:preview?.76:steady,walk:preview?1.12:r.step,fade:alpha,lean:i===G?.045:-.025,pose:preview?'wave':undefined});
+ back();
+}
+function drawPeople(g){
+ let layers=[];
+ for(let i of [M,G,F,W,T]){
+  const p=g.people[i];if(!p.inside||p.gone)continue;
+  let [x,y,s,side]=layout(i),walk=0,run=0,fade=1;
+  if(p.exit!==null){
+   const delay=p.protest?.65:0;
+   const b=clamp((g.t-p.exit-delay)/(EXIT_DURATION-delay)),z=ease(b);
+   const sign=i%2===0?-1:1;
+   x=mix(x,sign*D*.21,ease(b*2.35));
+   x=mix(x,sign*D*1.22,ease((b-.52)/.48));
+   y=mix(y,215,z);s=mix(s,.38,z);
+   walk=b*28;run=b>0?motion*.8:0;fade=1-ease((b-.49)/.5);
+   if(b>0)side=sign;
+  }else if(g.t-p.joined<1.34){
+   const f=(g.t-p.joined)/1.34,b=ease(f);
+   x=mix(0,x,b);s=mix(i===G?.664:.73,s,b);
+   y=mix(i===G?184:152,y,b);walk=f*11;run=motion*(1-b);
+  }
+  layers.push({i,x,y,s,side,walk,run,fade});
+ }
+ layers.sort((a,b)=>a.s-b.s);
+ for(let o of layers){
+  const leaving=g.people[o.i].exit!==null;
+  if(leaving){save();if(g.t-g.people[o.i].exit>1.8)clip(-D*g.door,80,2*D*g.door,430)}
+  person(g,o.i,o.x,o.y,o.s,o.side,o);
+  if(leaving)back();
+ }
+ if(g.flower>=0){
+  const a=(g.t+g.credits-g.flower)/1.2;
+  if(a<1){
+   const [x,y,s]=layout(G),k=ease(a);
+   flower(mix(-58,x+39*s,k),mix(319,y+116*s,k)-sin(PI*a)*51,s,'#ed7958');
+  }
+ }
+}
+function draw(g){
+ setup();
+ c.drawImage(hall,-U/2,0,U,H);
+ if(motion&&g.door>.01){
+  save();clip(-D,78,D*2,430);
+  for(let i=0;i<34;i++){
+   const x=sin(i*65+g.age*.18)*D*.69,y=119+(i*61+g.age*(i%3+2))%351;
+   oval(x,y,1.15,1.1,'#fff7c48f')
+  }back()
+ }
+ outside(g);decor(g,g.age);
+ drawPeople(g);
+ box(-U/2,0,U,H,vgrad(0,H,'#16202a12','#100f1600','#070d1d05',[.85,'#110f1c15'],'#060d18a8'));
+ box(-U/2,0,U,H,hgrad(-U/2,U/2,'#09101a5a',[.2,'#09101a00'],[.8,'#09101a00'],'#09101a5a'));
+ if(g.door<1)box(-U/2,0,U,H,'rgba(9,17,34,'+((1-g.door)*.15)+')');
+ c.save();c.resetTransform();box(0,0,canvas.width,canvas.height,grain);c.restore();
+}
+
+// Soft mechanical sounds generated locally, unlocked by the first user gesture.
+let ac,master,noise,hum,enabled=true;
+function unlock(){
+ if(!enabled)return;
+ try{
+  if(!ac){
+   const Audio=window.AudioContext||window.webkitAudioContext;if(!Audio)return;
+   ac=new Audio();master=ac.createGain();master.gain.value=.53;master.connect(ac.destination);
+   noise=ac.createBuffer(1,ac.sampleRate*2,ac.sampleRate);let v=noise.getChannelData(0);
+   for(let i=0;i<v.length;i++)v[i]=Math.random()*2-1;
+   hum=ac.createGain();hum.gain.value=0;hum.connect(master);
+   for(let f of [58,115.5,118]){
+    const osc=ac.createOscillator(),amp=ac.createGain();osc.frequency.value=f;
+    amp.gain.value=f===58?.034:.0065;
+    osc.connect(amp);amp.connect(hum);osc.start()
+   }
+  }
+  if(ac.state==='suspended')ac.resume().catch(()=>{});
+ }catch{}
+}
+function volume(){
+ if(ac&&master)master.gain.setTargetAtTime(enabled&&!paused?.53:0,ac.currentTime,.018);
+ if(hum)hum.gain.setTargetAtTime(g.mode==='play'||g.mode==='coda'?1:0,ac.currentTime,.10)
+}
+function note(freq,vol,len,delay=0,to=freq){
+ if(!ac||!enabled)return;
+ const t=ac.currentTime+delay,osc=ac.createOscillator(),amp=ac.createGain();
+ osc.frequency.setValueAtTime(freq,t);osc.frequency.exponentialRampToValueAtTime(to,t+len);
+ amp.gain.setValueAtTime(.0001,t);amp.gain.exponentialRampToValueAtTime(vol,t+.009);
+ amp.gain.exponentialRampToValueAtTime(.0001,t+len);
+ osc.connect(amp);amp.connect(master);osc.start(t);osc.stop(t+len+.02)
+}
+function hiss(freq,vol,len,delay=0){
+ if(!ac||!enabled)return;
+ const t=ac.currentTime+delay,src=ac.createBufferSource(),amp=ac.createGain(),filter=ac.createBiquadFilter();
+ src.buffer=noise;filter.type='lowpass';filter.frequency.value=freq;
+ amp.gain.setValueAtTime(.0001,t);amp.gain.linearRampToValueAtTime(vol,t+len*.12);
+ amp.gain.exponentialRampToValueAtTime(.0001,t+len);
+ src.connect(filter);filter.connect(amp);amp.connect(master);src.start(t);src.stop(t+len+.01)
+}
+function audio(id){
+ if(!enabled||!ac)return;
+ switch(id){
+  case 'alarm':note(440,.108,.26);note(392,.103,.38,.28);break;
+  case 'chime':
+   for(const [f,d] of [[830.61,0],[659.25,.25]]){
+    note(f,.13,1.43,d);note(f*2.013,.044,.74,d);note(f*.5,.047,1.8,d)
+   }break;
+  case 'step':hiss(670,.14,.135);note(109,.034,.105,0,66);break;
+  case 'button':note(700,.085,.075,0,421);hiss(2300,.12,.064);break;
+  case 'release':note(370,.062,.047,0,605);hiss(1500,.085,.052);break;
+  case 'reverse':hiss(1150,.15,.48);note(240,.056,.44,0,135);break;
+  case 'slide':hiss(820,.24,1.69);note(134,.077,1.4,0,72);break;
+  case 'close':hiss(620,.35,.3);note(112,.27,.39,0,48);note(75,.13,.8,.25,108);break;
+ }
+}
+
+let g=new Ride(),language=0,paused=false,prevTime=0,lastPaint=-1,previousLine=null,previousMode='',pointer=null,keyDown=false;
+const tr=(s,e)=>language?e:s;
+const icons={
+ start:'<path fill="currentColor" d="M5 4c0-2 1.5-2.6 3.1-1.6l13 8c1.4.9 1.4 2.3 0 3.2l-13 8C6.5 22.6 5 22 5 20Z"/>',
+ play:'<path fill="currentColor" d="M2 12 9 5v14ZM22 12 15 5v14Z"/><path d="M12 3v18" stroke="currentColor" stroke-width="2"/>',
+ end:'<path d="M4 10a8 8 0 1 1 1.4 7.3M4 4v6h6" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/>',
+ coda:'<path d="m5 14 7-7 7 7M5 21l7-7 7 7" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linejoin="round"/>'
+};
+const action=$('action');
+function assist(el,label){el.setAttribute('aria-label',label);el.title=label}
+function languageUI(){
+ document.documentElement.lang=language?'en':'sk';
+ $('sk').setAttribute('aria-pressed',String(!language));$('en').setAttribute('aria-pressed',String(!!language));
+ $('languages').setAttribute('role','group');$('languages').setAttribute('aria-label',tr('Jazyk','Language'));
+ document.querySelector('nav').setAttribute('aria-label',tr('Nastavenia','Settings'));
+ $('mute').setAttribute('aria-pressed',String(enabled));assist($('mute'),tr('Zvuk','Sound'));
+ assist($('pause'),tr('Pozastaviť','Pause'));assist($('restart'),tr('Hrať odznova','Start over'));
+ previousMode='';previousLine=null;ui()
+}
+function ui(){
+ const leaving=g.walkout!==null&&g.mode==='play'&&!paused;
+ const m=paused?'pause':leaving?'leaving':g.mode,freeze=m==='pause',intro=m==='start',end=m==='end',play=m==='play',coda=m==='coda';
+ if(previousMode!==m){
+  if(end)volume();
+  previousMode=m;
+  action.dataset.mode=m;action.disabled=coda||leaving;
+  $('pause').hidden=!play&&!leaving;$('restart').hidden=!play&&!leaving&&!freeze;
+  $('shade').classList.toggle('visible',freeze||end);document.querySelector('.orn').toggleAttribute('hidden',!(freeze||end));
+  document.querySelector('#shade h2').textContent=freeze?tr('Pauza','Paused'):end?g.end[language]:'';
+  $('glyph').innerHTML=leaving?icons.play:icons[m]||icons.start;
+  $('verb').textContent=freeze?tr('Pokračovať','Resume'):end?tr('Hrať znova','Play again'):intro?tr('Začať hru','Start game'):play?tr('Podržať dvere','Hold the door'):leaving?tr('Ľudia vystupujú','Passengers exiting'):g.door>.01?tr('Prízemie','Ground floor'):tr('Ideme hore','Going up');
+  $('hint').textContent=intro?tr('Dvere podržíš tlačidlom alebo medzerníkom.','Hold the button or the space bar to keep the doors open.'):play?tr('Drž tlačidlo alebo medzerník. Pustením dvere zavrieš.','Hold the button or the space bar. Release to close.'):freeze?tr('Hra je pozastavená.','The game is paused.'):end?tr('Každá jazda môže dopadnúť inak.','Every ride can end differently.'):'\u00a0';
+  if(play)action.setAttribute('aria-pressed',String(g.held));
+  else action.removeAttribute('aria-pressed');
+  if(action.disabled)action.setAttribute('aria-disabled','true');else action.removeAttribute('aria-disabled');
+  previousLine=null;
+ }
+ if(previousLine!==g.line){
+  previousLine=g.line;
+  const l=g.line,id=l.id;
+  $('credit').textContent=end?tr('Koniec jazdy','End of the ride'):freeze?tr('Výťah čaká','Lift on hold'):names[id][language];
+  const s=tr(l.sk,l.en);
+  $('words').textContent=freeze?tr('Pokračuj, keď budeš chcieť.','Continue when you’re ready.'):end?g.end[language+2]:id>=5?s:tr('„'+s+'“','“'+s+'”');
+  const inside=g.people.filter(p=>p.inside&&p.exit===null).map(p=>names[p.id][language]);
+  $('scene').setAttribute('aria-label',(inside.length?tr('Vo výťahu sú ','In the lift: ')+inside.join(', '):tr('Prázdny výťah','Empty lift'))+((play||intro)&&g.runner?tr('. Dobieha ','. Approaching: ')+names[g.runner.id][language]:''));
+ }
+ if(play&&action.getAttribute('aria-pressed')!==String(g.held))action.setAttribute('aria-pressed',String(g.held));
+ action.classList.toggle('engaged',play&&g.held);
+}
+function input(){
+ if(g.mode!=='play'||paused||g.walkout)return;
+ advance(performance.now());g.button(pointer!==null||keyDown);ui()
+}
+function resetKeys(){
+ if(pointer!==null&&action.hasPointerCapture(pointer))action.releasePointerCapture(pointer);
+ keyDown=false;pointer=null;
+}
+function start(){
+ resetKeys();g=new Ride(true);paused=false;prevTime=performance.now();lastPaint=-1;
+ unlock();volume();audio('chime');ui();action.focus({preventScroll:true});
+}
+function pause(){
+ if(g.mode!=='play'||paused)return;
+ advance(performance.now());if(g.mode!=='play')return;
+ paused=true;resetKeys();if(g.held)g.pulse=max(g.pulse,g.t+.55);g.held=false;volume();ui();
+}
+function resume(){
+ if(!paused)return;
+ prevTime=performance.now();paused=false;unlock();volume();ui();action.focus({preventScroll:true})
+}
+let controlDown=false;
+function activate(){
+ if(paused)resume();
+ else if(g.mode==='start'||g.mode==='end')start();
+}
+action.addEventListener('pointerdown',e=>{
+ if(e.button!==0)return;
+ controlDown=!paused&&g.mode==='play';
+ if(!controlDown||pointer!==null)return;
+ e.preventDefault();pointer=e.pointerId;action.setPointerCapture(pointer);action.focus({preventScroll:true});input()
+});
+function up(e){
+ if(e.pointerId===pointer){pointer=null;input()}
+}
+window.addEventListener('pointerup',up,true);window.addEventListener('pointercancel',up,true);
+action.addEventListener('lostpointercapture',up);
+action.addEventListener('contextmenu',e=>e.preventDefault());
+action.addEventListener('click',e=>{
+ if(e.detail&&controlDown){controlDown=false;return}
+ if(g.mode==='play'&&!paused){
+  if(e.detail===0&&!g.held){advance(performance.now());g.button(true);g.button(false);ui()}
+  return
+ }
+ activate()
+});
+window.addEventListener('keydown',e=>{
+ if(e.altKey||e.ctrlKey||e.metaKey)return;
+ if(e.code==='Escape'){
+  if(!e.repeat){if(paused)resume();else pause()}
+  return;
+ }
+ if(e.code!=='Space'&&e.code!=='Enter')return;
+ if(e.code==='Enter'&&e.target.closest?.('button')&&e.target!==action)return;
+ if(e.code==='Space'&&e.target.closest?.('button')&&e.target!==action&&(g.mode!=='play'||paused))return;
+ e.preventDefault();if(e.repeat)return;
+ if(g.mode==='play'&&!paused){keyDown=true;input()}else activate();
+});
+window.addEventListener('keyup',e=>{
+ if((e.code==='Space'||e.code==='Enter')&&keyDown){keyDown=false;input()}
+});
+$('pause').onclick=pause;$('restart').onclick=start;
+$('mute').onclick=()=>{enabled=!enabled;if(enabled)unlock();volume();languageUI()};
+for(const [n,id] of ['sk','en'].entries())$(id).onclick=()=>{language=n;languageUI()};
+window.addEventListener('blur',pause);
+document.addEventListener('visibilitychange',()=>{if(document.hidden)pause()});
+// Timing comes from the monotonic clock, even when the browser drops frames.
+// Step to the input timestamp before changing the relay.
+function advance(time){
+ const elapsed=max(0,(time-prevTime)*.001);prevTime=max(prevTime,time);
+ if(paused||g.mode==='end')return;
+ if(g.mode==='start'){g.age+=elapsed;return}
+ let left=min(elapsed,94);
+ while(left>0&&g.mode!=='end'){const dt=min(left,1/90);g.tick(dt);left-=dt}
+ if(g.sfx.length){for(const id of new Set(g.sfx))audio(id);g.sfx.length=0}
+ ui();
+}
+let sceneReady=false;
+function frame(){
+ const time=performance.now();
+ if(!sceneReady)prevTime=time;
+ else if(!paused&&g.mode!=='end'){
+  advance(time);
+  if(time-lastPaint>=(g.mode==='start'?42:15)||g.mode==='end'){
+   draw(g);lastPaint=time;
+  }
+ }
+ requestAnimationFrame(frame);
+}
+// A hidden WebView has no canvas size yet. Observe it before the first draw.
+function fit(){
+ sceneReady=mount();
+ if(sceneReady)draw(g);
+}
+languageUI();
+if('ResizeObserver' in window)new ResizeObserver(fit).observe($('frame'));
+else window.addEventListener('resize',fit);
+window.addEventListener('pageshow',()=>{if(!sceneReady)fit()});
+fit();
+requestAnimationFrame(frame);
+</script>
+</body>
+</html>
