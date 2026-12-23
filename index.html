@@ -87,6 +87,18 @@ header{grid-column:1/3;grid-row:1;align-self:start;margin:0 0 7px}h1{font-size:2
  #action{height:42px}
  #hint{font-size:11px}
 }
+#speech{position:absolute;inset:0;pointer-events:none;overflow:hidden}
+.bubble{position:absolute;top:0;left:0;width:max-content;max-width:min(16em,calc(50% - 15px));color:#322230;font:650 clamp(14px,min(2.2vw,2.52svh),19px)/1.27 var(--sans);text-align:center;filter:drop-shadow(0 3px 4px #0e0a1680);--paper:#fff3d9;--ink:#392636}
+#speech.crowded .bubble{font-size:clamp(12px,2vw,17px)}
+#speech.crowded .bubble.compact{max-width:min(16em,calc(33.333% - 13px))}
+#speech.crowded span{padding:.44em .48em}
+.bubble span{display:block;overflow-wrap:anywhere;text-wrap:balance;padding:.57em .87em;border-radius:1.04em;border:2px solid var(--ink);background:var(--paper)}
+.bubble svg{position:absolute;inset:0;width:100%;height:100%;overflow:visible;fill:var(--paper);stroke:var(--ink);stroke-width:2;stroke-linejoin:round}
+#caption[hidden]+#controls{margin-top:clamp(20px,3.8svh,34px)}
+@media(max-width:480px){.bubble span{padding:.49em .69em}}
+@media(min-width:560px) and (min-height:260px) and (max-height:540px) and (orientation:landscape){
+ #caption[hidden]+#controls{grid-row:2/4;align-self:center;margin:0}
+}
 @media(prefers-reduced-motion:reduce){*{transition:none!important}}
 </style>
 </head>
@@ -111,9 +123,10 @@ header{grid-column:1/3;grid-row:1;align-self:start;margin:0 0 7px}h1{font-size:2
 </header>
 <section id="frame">
 <canvas id="scene" role="img"></canvas>
+<div id="speech" aria-live="polite" aria-relevant="additions text"></div>
 <div id="shade"><svg hidden class="orn" viewBox="0 0 160 18" fill="none" stroke="currentColor" aria-hidden="true"><path d="M0 9h66l7-7 14 14 7-7h66M30 13h38l12-12 12 12h38"/></svg><h2></h2></div>
 </section>
-<div id="caption" aria-live="polite" aria-atomic="true"><div id="credit"></div><p id="words"></p></div>
+<div id="caption" hidden aria-live="polite" aria-atomic="true"><div id="credit"></div><p id="words"></p></div>
 <div id="controls"><button type="button" id="action" aria-describedby="hint"><svg viewBox="0 0 24 24" aria-hidden="true" id="glyph"></svg><span id="verb"></span></button><p id="hint"></p>
 <div id="statsChoice" hidden>
 <label><input type="checkbox" id="statsConsent" autocomplete="off" aria-describedby="statsExplain"><span id="statsLabel"></span></label>
@@ -138,19 +151,20 @@ const names=[
  ['Prízemie','Ground floor'],['Vo výťahu','In the lift']
 ];
 function passenger(i) {
- return {id:i,inside:i<2,joined:i<2?-10:null,exit:null,gone:false,mood:'calm',face:'calm',
+ return {id:i,inside:i<2,joined:i<2?-10:null,exit:null,gone:false,speech:null,followUp:null,mood:'calm',face:'calm',
   pose:'rest',poseEnd:0,faceEnd:0,gaze:'hall',lookEnd:0,walking:0,pace:0,forget:0};
 }
 class Ride {
  constructor(play=false){
   this.mode=play?'play':'start';this.t=0;this.age=0;this.held=false;this.door=1;this.speed=0;
-  this.people=names.slice(0,5).map((_,i)=>passenger(i));this.line={id:M,sk:'Počkajte, prosím!',en:'Hold the door, please!',at:0};
+  this.people=names.slice(0,5).map((_,i)=>passenger(i));this.narration=null;
   this.ready=2.25;this.safe=0;this.pulse=0;this.presses=[];this.taps=0;this.holdMs=0;this.abuse=0;this.spamAt=-20;
   this.caught=0;this.failed=null;this.last=null;this.next=null;this.angry=false;this.shamed=false;
   this.underPressure=false;this.redeemed=false;this.flower=-1;this.whisper=0;this.depart=0;
   this.reopens=0;this.lastReopen=-10;this.nearMisses=0;this.walkout=null;
   this.boards=0;this.beats=new Set();this.sfx=[];this.end=null;this.credits=0;
   this.startRunner(M);
+  this.say(M,'Počkajte, prosím!','Hold the door, please!','anxious','wave',4.25);
  }
  startRunner(id){
   const r=this.runner={id,at:this.t,p:0,hope:false,seen:false,breaks:0,saves:0,
@@ -182,11 +196,35 @@ class Ride {
   p.gaze=gaze;p.lookEnd=this.t+seconds;
  }
  say(id,sk,en,face='calm',pose='rest',seconds=2.9,gaze='you'){
-  if(this.people[id]?.gone)return;
-  this.line={id,sk,en,at:this.t};
+  const p=this.people[id];
+  if(p?.gone)return;
+  this.lastSpoken=this.t;
+  if(!p){this.narration={id,sk,en};return}
+  // An interruption from the same person waits for the current thought.
+  // Keep only the latest follow-up so button mashing can't build a backlog.
+  const current=p.speech;
+  const at=current?max(this.t,current.readBy):this.t;
+  const length=max(sk.length,en.length);
+  const line={sk,en,at,readBy:at+max(2.3,.85+length*.058),until:at+max(2.8,1.7+length*.067)};
+  if(at>this.t){
+   current.until=at;p.followUp=line;
+  }else{
+   p.speech=line;p.followUp=null;
+  }
   this.react(id,face,pose,seconds,gaze);
  }
- quiet(n=2.05){return this.t-this.line.at>n}
+ quiet(n,id){
+  if(id===undefined)return this.t-this.lastSpoken>n;
+  const p=this.people[id];
+  return !p.speech||(!p.followUp&&this.t-p.speech.at>n);
+ }
+ updateSpeech(){
+  for(const p of this.people){
+   if(p.speech&&this.t+this.credits>=p.speech.until){
+    p.speech=p.followUp;p.followUp=null;
+   }
+  }
+ }
  sound(id){this.sfx.push(id)}
  button(down){
   if(this.mode!=='play'||this.walkout||this.held===down)return;
@@ -222,7 +260,7 @@ class Ride {
    this.react(G,'sad','rest',3);
    if(this.abuse===1&&this.people[T].exit===null){
     this.say(T,'Chceš to tlačidlo rozbiť?','Trying to break that button?','laugh','phone',3.3);
-   }else if(this.people[W].exit===null&&this.quiet(1.65)&&this.once('scolding'+(r?.id??'after'),true)){
+   }else if(this.people[W].exit===null&&this.quiet(1.65,W)&&this.once('scolding'+(r?.id??'after'),true)){
     this.say(W,r?.id===G?'Dosť! Vystrašíte ju.':'Dosť! Už to nechajte!',
      r?.id===G?'Stop! You’re scaring her.':'Enough! Leave it alone!','angry','palm',3.4);
     this.react(T,'shocked','rest',3);
@@ -250,12 +288,12 @@ class Ride {
    if(lastChance && r.saves<=1){
     this.say(r.id,['','','Uf! Už som myslel, že nestihnem!','Och, vy ste ma videli!','Jaj! Už som tu!'][r.id],
       ['','','Oh! That was close!','Oh, you did see me!','Oh! I’m almost there!'][r.id],'shocked','wave',2.2);
-   }else if(r.breaks>=2 && this.quiet(1.2)){
+   }else if(r.breaks>=2 && this.quiet(1.2,r.id)){
     this.say(r.id,'Môžem? Naozaj?','Can I? Are you sure?','anxious');
    }else if(this.underPressure && r.id===G && !first){
     this.say(W,'Dobre, že ste si to rozmysleli.','I’m glad you changed your mind.','warm','rest',2.2);
     this.react(M,'sad','rest',3.3,'down');this.shamed=true;
-   }else if(first&&this.t>1.3&&this.quiet(1.2)){
+   }else if(first&&this.t>1.3&&this.quiet(1.2,r.id)){
     this.say(r.id,r.id===G?'Pokúsim sa pridať.':'Už bežím!',r.id===G?'I’ll try to hurry.':'I’m coming!','warm','wave',2.3);
    }
   }
@@ -318,7 +356,7 @@ class Ride {
     this.react(id,'shocked','wave',2.0);
     this.react(W,'anxious','rest',2.0,'you');
     if(r.breaks>=3){this.giveUp(r);return}
-    if(this.reopens<2&&this.quiet(.98)&&now-this.spamAt>1.4){
+    if(this.reopens<2&&this.quiet(.98,id)&&now-this.spamAt>1.4){
      if(id===G)this.say(G,r.breaks===1?'Ja… prepáčte.':'Radšej počkám na ďalší.',r.breaks===1?'Oh… I’m sorry.':'I’ll wait for the next one.','sad','rest',2.6);
      else this.say(id,r.breaks===1?'Hej! Veď už idem!':'Tak mám ísť či nie?',r.breaks===1?'Hey, I’m coming!':'Am I coming in or not?','shocked','wave',2);
     }
@@ -345,7 +383,7 @@ class Ride {
   if(id===M){
    if(this.once('running',a>2.65&&r.hope&&!r.breaks)){
     this.say(M,'Ďakujem, už bežím!','Thanks! I’m coming!','warm','wave',1.45);
-   }else if(this.once('look',a>5.5&&r.hope&&!r.breaks)){
+   }else if(this.once('look',a>4.95&&r.hope&&!r.breaks)){
     this.say(W,'Stihne to.','He’s going to make it.','warm','rest',1.8,'hall');
    }
   }else if(id===G){
@@ -410,9 +448,10 @@ class Ride {
     else this.say(T,'Prečo ich stále otváraš?','Why do you keep opening them?','annoyed','palm',3.6);
    }else this.say(waiting[0].id,'Ten výťah funguje. To robíte vy!','It’s not broken. It’s you!','annoyed','rest',3.5);
   }
-  if(this.once('warning',this.reopens>=4&&this.quiet(1.65))){
+  const speaker=has(M)?M:has(W)?W:waiting[0].id;
+  if(this.once('warning',this.reopens>=4&&this.quiet(1.65,speaker))){
    for(const p of waiting)this.react(p.id,p.id===G?'sad':'angry','rest',5);
-   this.say(has(M)?M:has(W)?W:waiting[0].id,'Prestaňte, lebo pôjdem pešo!','Stop it or I’m taking the stairs!','angry','palm',4);
+   this.say(speaker,'Prestaňte, lebo pôjdem pešo!','Stop it or I’m taking the stairs!','angry','palm',4);
   }
  }
  beginWalkout(){
@@ -559,16 +598,19 @@ class Ride {
  finish(line,epilogue){
   this.mode='coda';this.held=false;this.speed=0;this.end=epilogue;
   this.say(...line);this.credits=0;this.sound(this.door<.02?'close':'chime');
+  const speaker=this.people[line[0]];
+  const last=speaker?.followUp||speaker?.speech;
+  this.codaDuration=last?max(3.55,last.until-this.t+.12):3.55;
  }
  tick(dt){
   this.age+=dt;
   if(this.mode==='coda'){
-   this.credits+=dt;
-   if(this.credits>=3.55){this.mode='end';this.sound('chime')}
+   this.credits+=dt;this.updateSpeech();
+   if(this.credits>=this.codaDuration){this.mode='end';this.sound('chime')}
    return;
   }
   if(this.mode!=='play')return;
-  this.t+=dt;
+  this.t+=dt;this.updateSpeech();
   if(this.held)this.holdMs+=dt*1000;
   for(const p of this.people){
    if(p.exit===null||p.gone)continue;
@@ -616,6 +658,7 @@ class Ride {
 const $=id=>document.getElementById(id);
 const canvas=$('scene'),ctx=canvas.getContext('2d',{alpha:false});
 let c=ctx,U=1200,H=560,D=315,ratio=1,wall,hall,leaf,grain;
+let stageWidth,stageHeight;
 const motion=matchMedia('(prefers-reduced-motion: reduce)').matches?0:1;
 const ink='#201d2b',cream='#fff0ce';
 function box(x,y,w,h,fill){c.fillStyle=fill;c.fillRect(x,y,w,h)}
@@ -663,6 +706,7 @@ function setup(){c.setTransform(ratio,0,0,ratio,canvas.width/2,0);c.lineJoin='ro
 function mount(){
  const b=canvas.getBoundingClientRect();
  if(b.width<2||b.height<2)return false;
+ stageWidth=b.width;stageHeight=b.height;
  const aspect=b.width/b.height;
  U=max(661,H*aspect);ratio=min(2.5,max(1.05,devicePixelRatio*b.height/H),2200/U);
  D=min(316,U*.314);
@@ -994,6 +1038,11 @@ function head(i,state,dir,t,speak,turn,closed,pose,down){
  const joy=state==='warm'||state==='laugh',mad=state==='angry'||state==='annoyed',worried=['anxious','sad','shocked'].includes(state);
  const lip=i===W||i===F?'#87313b':'#5a2c30';
  save(15,i===M?34:i===G?31:30,1,1,-.05);
+ if(speak){
+  // Capture the actual lip position after mirroring, head tilt and walking motion.
+  const {e,f}=c.getTransform();
+  faces[i].lipX=e*stageWidth/canvas.width;faces[i].lipY=f*stageHeight/canvas.height;
+ }
  const talk=speak?(.5+sin(t*19)*.36+cos(t*27)*.14):0;
  if(state==='shocked'||talk>.12||state==='laugh'||state==='angry'){
   const high=state==='laugh'?1.1:state==='shocked'?.72:mad?.79:.32;
@@ -1176,7 +1225,9 @@ function person(g,i,x,y,s,side,options={}){
  let gaze=(p.lookEnd>now?p.gaze:pose==='phone'?'down':'hall');
  if(options.runner)gaze='you';
  if(pose==='watch')gaze='down';
- const talking=g.mode!=='start'&&g.line.id===i && now+(g.credits||0)-g.line.at<min(2.4,.48+g.line.sk.length*.049);
+ const talking=!!p.speech&&g.mode!=='end';
+ const sx=stageWidth*ratio/canvas.width,sy=stageHeight*ratio/canvas.height;
+ faces[i]={id:i,x:stageWidth/2+x*sx,y:y*sy,sx:s*sx,sy:s*sy,fade};
  const direction=gaze==='hall'?.75:gaze==='down'?.38:-.28;
  const phase=(t*1.12+i*4.74)%3.81;
  const blink=motion?clamp(1-abs(phase-1.6)/.09):0;
@@ -1265,7 +1316,113 @@ function drawPeople(g){
   }
  }
 }
+// The text stays steady at the character's chest. Only the tip follows each nod.
+const faces=Array(5).fill(null),speechLayer=$('speech');
+const bubbles=faces.map((_,id)=>{
+ const el=document.createElement('div');
+ el.className='bubble';el.hidden=true;el.dataset.speaker=id;
+ el.setAttribute('role','status');el.setAttribute('aria-atomic','true');
+ el.innerHTML='<span></span><svg aria-hidden="true"><path/></svg>';
+ speechLayer.append(el);
+ return {id,el,label:el.firstChild,tail:el.querySelector('path')};
+});
+
+function placeRow(row,visible,width,height,above=false){
+ const gap=8,edge=10;
+ // Keep the tails in speaker order, sharing a gap when two voices are close.
+ let right=width-edge;
+ for(let j=row.length-1;j>=0;j--){
+  const b=row[j];
+  b.x=min(b.face.x-b.w/2,right-b.w);
+  right=b.x-gap;
+ }
+ let left=edge;
+ for(const b of row){
+  b.x=max(left,b.x);left=b.x+b.w+gap;
+  const f=b.face;
+  let y=above?f.y-83*f.sy-b.h-7:f.y+73*f.sy+9;
+  for(const other of visible){
+   if(other.x+51*other.sx<b.x||other.x-51*other.sx>left-gap)continue;
+   y=above?min(y,other.y-74*other.sy-b.h-4):max(y,other.y+62*other.sy+5);
+  }
+  b.y=clamp(y,edge,height-edge-b.h);b.above=above;
+ }
+}
+
+function placeBubbles(active,visible,width,height,gift){
+ const lower=active.slice(),upper=[];
+ // Leave the runner's gesture and the handover of the flower visible.
+ if(active.length<=2){
+  for(const b of active){
+   if((b.id===M&&!b.person.inside)||(gift&&(b.id===F||b.id===G))){
+    upper.push(...lower.splice(lower.indexOf(b),1));
+   }
+  }
+ }else if(active.length===5){
+  upper.push(lower.splice(3,1)[0],lower.splice(1,1)[0]);
+ }
+ while(lower.length>1&&lower.reduce((w,b)=>w+b.w+8,12)>width){
+  upper.push(lower.splice(Math.floor(lower.length/2),1)[0]);
+ }
+ placeRow(lower,visible,width,height);
+ placeRow(upper.sort((a,b)=>a.face.x-b.face.x),visible,width,height,true);
+}
+
+function drawSpeech(g){
+ if(speechLayer.hidden)return;
+ const active=[],visible=[];
+ let measure=false;
+ for(const b of bubbles){
+  const i=b.id,f=faces[i],p=g.people[i],s=p.speech;
+  const seen=f&&f.fade>.04&&(p.inside||g.door>.025)&&
+    (p.exit===null||g.t-p.exit<1.8||abs(f.x-stageWidth/2)<D*g.door*stageWidth/U);
+  if(seen)visible.push(f);
+  if(!seen||!s||g.mode==='end'){
+   if(!b.el.hidden)b.el.hidden=true;
+   continue;
+  }
+  if(b.el.hidden||b.line!==s||b.lang!==language||b.width!==stageWidth||b.height!==stageHeight||!b.w){
+   b.el.hidden=false;b.line=s;b.lang=language;b.width=stageWidth;b.height=stageHeight;
+   b.el.setAttribute('aria-label',names[i][language]);
+   b.label.textContent=language?s.en:s.sk;
+   measure=true;
+  }
+  b.face=f;b.person=p;active.push(b);
+ }
+ if(!active.length)return;
+ active.sort((a,b)=>a.face.x-b.face.x);
+ const crowded=active.length===5;
+ if(speechLayer.classList.contains('crowded')!==crowded){
+  speechLayer.classList.toggle('crowded',crowded);measure=true;
+ }
+ if(crowded)for(let i=0;i<active.length;i++){
+  const el=active[i].el;
+  if(el.classList.contains('compact')!==(i%2===0)){
+   el.classList.toggle('compact',i%2===0);measure=true;
+  }
+ }
+ // Measure only when content or available space changes, never on a walk cycle.
+ if(measure)for(const b of active){b.w=b.el.offsetWidth;b.h=b.el.offsetHeight}
+ const now=g.t+g.credits;
+ placeBubbles(active,visible,stageWidth,stageHeight,g.flower>=0&&now-g.flower<7);
+ for(const b of active){
+  const {face:f,line:s,el,above}=b;
+  const x=Math.round(b.x),y=Math.round(b.y);
+  el.style.transform='translate('+x+'px,'+y+'px)';
+  const opacity=motion?min(s.at?clamp((now-s.at)/.12):1,b.person.followUp?1:clamp((s.until-now)/.18)):1;
+  el.style.opacity=(opacity*clamp(f.fade*2)).toFixed(2);
+  const side=f.id===W||f.id===G?1:-1;
+  const tipX=f.lipX-x+(above?side*max(8,25*f.sx):0);
+  const tipY=f.lipY-y+(above?0:max(5,13*f.sy));
+  const base=clamp(tipX+side*(above?24:14),22,b.w-22);
+  const edge=above?b.h-2:2,mid=(tipY+edge)*.5;
+  const bend=above?base+side*6:base;
+  b.tail.setAttribute('d',`M${base-8} ${edge} Q${bend-4} ${mid} ${tipX} ${tipY} Q${bend+6} ${mid} ${base+9} ${edge}`);
+ }
+}
+
 function draw(g){
+ faces.fill(null);
  setup();
  c.drawImage(hall,-U/2,0,U,H);
  if(motion&&g.door>.01){
@@ -1281,6 +1438,7 @@ function draw(g){
  box(-U/2,0,U,H,hgrad(-U/2,U/2,'#09101a5a',[.2,'#09101a00'],[.8,'#09101a00'],'#09101a5a'));
  if(g.door<1)box(-U/2,0,U,H,'rgba(9,17,34,'+((1-g.door)*.15)+')');
  c.save();c.resetTransform();box(0,0,canvas.width,canvas.height,grain);c.restore();
+ drawSpeech(g);
 }
 
 // Soft mechanical sounds generated locally, unlocked by the first user gesture.
@@ -1340,7 +1498,7 @@ function audio(id){
  }
 }
 
-let g=new Ride(),language=0,paused=false,prevTime=0,lastPaint=-1,previousLine=null,previousMode='',pointer=null,keyDown=false;
+let g=new Ride(),language=0,paused=false,prevTime=0,lastPaint=-1,previousScene='',previousMode='',pointer=null,keyDown=false;
 const tr=(s,e)=>language?e:s;
 const icons={
  start:'<path fill="currentColor" d="M5 4c0-2 1.5-2.6 3.1-1.6l13 8c1.4.9 1.4 2.3 0 3.2l-13 8C6.5 22.6 5 22 5 20Z"/>',
@@ -1445,7 +1603,7 @@ function languageUI(){
  document.querySelector('nav').setAttribute('aria-label',tr('Nastavenia','Settings'));
  $('mute').setAttribute('aria-pressed',String(enabled));assist($('mute'),tr('Zvuk','Sound'));
  assist($('pause'),tr('Pozastaviť','Pause'));assist($('restart'),tr('Hrať odznova','Start over'));
- previousMode='';previousLine=null;ui()
+ previousMode='';ui()
 }
 function ui(){
  const leaving=g.walkout!==null&&g.mode==='play'&&!paused;
@@ -1466,14 +1624,15 @@ function ui(){
   if(play)action.setAttribute('aria-pressed',String(g.held));
   else action.removeAttribute('aria-pressed');
   if(action.disabled)action.setAttribute('aria-disabled','true');else action.removeAttribute('aria-disabled');
-  previousLine=null;
+  speechLayer.hidden=freeze||end;
+  previousScene='';
  }
- if(previousLine!==g.line){
-  previousLine=g.line;
-  const l=g.line,id=l.id;
-  $('credit').textContent=end?tr('Koniec jazdy','End of the ride'):freeze?tr('Výťah čaká','Lift on hold'):names[id][language];
-  const s=tr(l.sk,l.en);
-  $('words').textContent=freeze?tr('Pokračuj, keď budeš chcieť.','Continue when you’re ready.'):end?g.end[language+2]:id>=5?s:tr('„'+s+'“','“'+s+'”');
+ const l=g.narration,scene=[g.boards,g.depart,g.runner?.id,l?.sk].join('/');
+ if(previousScene!==scene){
+  previousScene=scene;
+  $('caption').hidden=!(end||freeze||l);
+  $('credit').textContent=end?tr('Koniec jazdy','End of the ride'):freeze?tr('Výťah čaká','Lift on hold'):l?names[l.id][language]:'';
+  $('words').textContent=freeze?tr('Pokračuj, keď budeš chcieť.','Continue when you’re ready.'):end?g.end[language+2]:l?tr(l.sk,l.en):'';
   const inside=g.people.filter(p=>p.inside&&p.exit===null).map(p=>names[p.id][language]);
   $('scene').setAttribute('aria-label',(inside.length?tr('Vo výťahu sú ','In the lift: ')+inside.join(', '):tr('Prázdny výťah','Empty lift'))+((play||intro)&&g.runner?tr('. Dobieha ','. Approaching: ')+names[g.runner.id][language]:''));
  }
@@ -1577,6 +1736,7 @@ function fit(){
 languageUI();
 if('ResizeObserver' in window)new ResizeObserver(fit).observe($('frame'));
 else window.addEventListener('resize',fit);
+window.addEventListener('resize',()=>{for(const bubble of bubbles)bubble.w=0});
 window.addEventListener('pageshow',()=>{if(!sceneReady)fit()});
 fit();
 requestAnimationFrame(frame);
