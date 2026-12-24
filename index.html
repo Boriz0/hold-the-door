@@ -4,6 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="theme-color" content="#10191c">
+<meta name="author" content="Boris Vacula">
 <title>Hold the Door</title>
 <style>
 *{box-sizing:border-box}
@@ -50,6 +51,10 @@ nav{gap:10px}
 #action[data-mode=leaving]{background:#373e3e;color:#ffe4ad;border-color:#976d45;box-shadow:inset 0 2px 6px #0005;cursor:default}
 #action svg{height:25px;width:25px}
 #action[data-mode=start] svg{width:20px}
+#byline{margin:0;text-align:center;color:#b4bdba;font:13px/1.35 var(--sans)}
+#byline strong{font-weight:600;color:var(--gold)}
+#action:not([data-mode=start]):not([data-mode=end])~#byline{visibility:hidden}
+@media(max-height:540px) and (orientation:landscape){#byline{font-size:12px;margin-top:-3px}}
 #hint{color:#b4bdba;text-align:center;font-size:14px;margin:2px 0 0;line-height:1.4;text-wrap:balance}
 @media(max-height:760px) and (min-width:761px){main{width:min(94vw,max(768px,calc((100svh - 254px)*2.2)));padding:10px 0 12px}header{margin-bottom:13px}#frame{height:min(45vw,max(276px,calc(100svh - 254px)))}#caption{min-height:86px}#hint{font-size:13px}}
 @media(max-width:760px){
@@ -138,7 +143,9 @@ header{grid-column:1/3;grid-row:1;align-self:start;margin:0 0 7px}h1{font-size:2
 <div id="statsChoice" hidden>
 <label><input type="checkbox" id="statsConsent" autocomplete="off" aria-describedby="statsExplain"><span id="statsLabel"></span></label>
 <button type="button" id="statsExplain" aria-haspopup="dialog"></button>
-</div></div>
+</div>
+<p id="byline"><span id="bylineLabel">Hru vytvoril</span> <strong>Boris Vacula</strong></p>
+</div>
 <dialog id="statsInfo" aria-labelledby="statsHeading">
 <h2 id="statsHeading"></h2><p id="statsBody"></p><form method="dialog"><button id="statsClose" type="submit"></button></form>
 </dialog>
@@ -4166,6 +4173,7 @@ $('statsExplain').onclick=()=>{pause();$('statsInfo').showModal()};
 const action=$('action');
 function assist(el,label){el.setAttribute('aria-label',label);el.title=label}
 function languageUI(){
+ $('bylineLabel').textContent=tr('Hru vytvoril','A game by');
  statsLanguage();
  document.documentElement.lang=language?'en':'sk';
  $('sk').setAttribute('aria-pressed',String(!language));$('en').setAttribute('aria-pressed',String(!!language));
