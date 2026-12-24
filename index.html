@@ -173,6 +173,7 @@ const travel=[0,0,8.35,19.65,11.4,10.15,12.8,12.8,10.4,12.8];
 const approachLimit=[0,0,0,.045,.085,.12,.015,.205,.085,.14];
 const ENTRY_POINT=.78,REOPEN_WINDOW=2;
 const ASCENT=16,TOP_FLOOR=8;
+const LANDING_WALK=3.75,LANDING_GAP=1.85;
 const RIDE_LIMIT=224,EXIT_DURATION=4.5,OPEN_DELAY=2.35,EXIT_INTERVAL=2.65;
 const names=[
  ['Žena v žltom','Woman in yellow'],['Chlapec so slúchadlami','Boy with headphones'],
@@ -301,7 +302,7 @@ class Ride {
  // Keep the boarding record intact for the epilogue and keep departed
  // passengers out of the cabin, including both members of an escort.
  inCabin(id){
-  return this.aboard(id)&&!(this.trip?.extraExited&&this.trip.extra===id)&&!(this.trip?.exited&&this.trip.guests.includes(id));
+  return this.aboard(id)&&!this.trip?.landed.has(id);
  }
  // Memories belong to one passenger on one ride. A new arrival knows nothing
  // about earlier incidents. Calm boardings rebuild trust, time alone does not.
@@ -433,7 +434,7 @@ class Ride {
  }
  say(id,sk,en,face='calm',pose='rest',seconds=2.9,gaze='you',fact=null){
   const p=this.people[id];
-  if(p&&(p.gone||(!p.inside&&this.runner?.id!==id)))return;
+  if(p&&(p.gone||this.trip?.landed.has(id)||(!p.inside&&this.runner?.id!==id)))return;
   const now=this.t+this.credits;
   this.lastSpoken=now;
   if(id===NARRATOR){this.narration={id,sk,en};return}
@@ -2121,6 +2122,7 @@ class Ride {
    if(b){
     pair(a.id,b.id,'Zrazu je tu ticho.','It’s quiet all of a sudden.','Aj vám to tak príde?','You noticed too?','calm','curious');
     pair(b.id,a.id,'Na ktorom vystupujete?','What floor are you getting off on?','Na ôsmom. Ideme spolu.','Eight. We’re going together.','curious');
+    this.trip.sameStop=[a.id,b.id];
    }
   }
   return lines;
@@ -2128,7 +2130,7 @@ class Ride {
  planLanding(){
   const r=this.trip,has=id=>this.aboard(id);
   const two=(guest,partner,helper)=>[guest,has(partner)?partner:null,helper];
-  // The obligation picks who walks, who stays, and who can spare a hand.
+  // The main exchange chooses who needs the button, not who gets off.
   let group;
   if(r.topic==='waitDad'||r.topic==='findDad'){
    this.begin('promises','escortEli',W,K);
@@ -2151,27 +2153,50 @@ class Ride {
   }else if(has(B)){
    const aid=[F,W].find(id=>has(id)&&this.recalls(id,'steadiedCake'));
    group=two(B,aid??F,this.wary(B)?W:M);
-  }else if(has(G)&&this.bagOwner===M&&has(M)){
+  }else if(has(G)&&this.bagOwner===M&&has(M)&&!has(J)){
    group=two(G,M,T);
   }else if(r.topic==='bouquet'){
    group=[F,null,this.recalls(T,'lost'+G)?T:W];
+  }else if(has(J)&&has(M)){
+   group=two(J,M,W);
   }else{
    const first=[G,F,M,J,T,W,A,C,K].find(has);
    group=[first,null,first===T?W:M];
   }
   const [guest,partner,preferred]=group;
   r.guest=guest;r.partner=partner;
-  r.guests=partner==null?[guest]:[guest,partner];
-  // A second promise can coexist with the main exit. Let the musician
-  // take the first few steps to the stairs before the pair passes.
-  if(has(A)&&this.pending(A,'promises','helpBaker')&&!r.guests.includes(A)){
-   r.extra=A;r.guests.push(A);
-  }
-  r.helper=[preferred,W,T,M,J,F,G,C].find(id=>id!=null&&has(id)&&!r.guests.includes(id));
+  const meetBaker=has(A)&&this.pending(A,'promises','helpBaker');
+  r.helper=[preferred,W,T,M,J,F,G,C].find(id=>id!=null&&has(id)&&id!==guest&&id!==partner);
   // A guardian may hold the doors first, then step out alongside the child.
   if(r.helper==null&&guest===K)r.helper=partner;
   r.makingAmends=guest===G&&(r.helper===T&&this.recalls(T,'rushedGran')||
    r.helper===M&&this.recalls(G,'rushedByMan'));
+
+  // Each passenger has one path. Left is the party, right the offices and stairs.
+  r.groups=[];r.path=[];
+  const add=(ids,dir)=>{
+   ids=ids.filter(id=>id!=null&&has(id)&&!r.path[id]);
+   if(!ids.length)return;
+   const path={ids,dir};
+   r.groups.push(path);
+   for(const id of ids)r.path[id]=path;
+  };
+  if(meetBaker)add([A],.76);
+  add([guest,partner],r.topic==='findDad'?.18:[B,F,A].includes(guest)?-.58:.58);
+  // When Eli missed the lift, her dad is returning downstairs for her.
+  if(has(K))add([K,has(C)?C:W],.58);
+  add([B,F],-.58);
+  // When the director is present, Kováč returns Anna's bag before joining her.
+  add([G,!has(J)&&this.bagOwner===M?M:null],.58);
+  add([A],-.58);
+  add([J,M],.62);
+  if(r.sameStop)add(r.sameStop,.58);
+  const last=r.path[r.helper];
+  if(last&&last!==r.path[guest]){
+   r.groups.splice(r.groups.indexOf(last),1);
+   r.groups.push(last);
+  }
+  r.guests=r.groups.flatMap(group=>group.ids);
  }
  prepareTrip(){
   const r=this.trip;
@@ -2255,7 +2280,6 @@ class Ride {
      this.recalls(K,'heldByDad')?['Držím ťa, Eli.','I’ve got you, Eli.']:['Poď, Eli. Stihneme to.','Come on, Eli. We’ll make it.'];
     this.say(partner,...words,'warm','reach',3.3,K);
    }
-   this.remember(partner,'walkedWithEli');this.remember(K,'wentTogether');
   }else if(heart){
    this.say(K,'A srdiečko?','And the heart?','anxious','reach',2.5,B);
    this.react(B,'warm','rest',2.5,K);
@@ -2273,6 +2297,47 @@ class Ride {
    this.say(A,'Idem ku schodom pomôcť s tortou.','I’m off to the stairs to help with the cake.','warm','rest',3,'hall');
   }
  }
+ startGroup(group){
+  const r=this.trip;
+  group.started=true;
+  if(group.ids.includes(K)){
+   const adult=group.ids.find(id=>id!==K);
+   if(adult!=null){
+    this.remember(adult,'walkedWithEli');this.remember(K,'wentTogether');
+    if(!group.ids.includes(r.guest)&&!this.people[adult].speech){
+     this.say(adult,'Poď, Eli. Už sme tu.','Come on, Eli. We’re here.','warm','reach',2.5,K);
+     this.react(K,'warm','reach',2.5,adult);
+    }
+   }
+  }
+  if(group.ids.includes(J)&&group.ids.includes(M)&&!group.ids.includes(r.guest)&&!this.people[J].speech){
+   const hired=this.recalls(M,'acceptedJob');
+   this.say(J,hired?'Ukážem vám kanceláriu.':'Tadiaľto, prosím.',
+    hired?'I’ll show you the office.':'This way, please.','warm','wave',2.5,M);
+   this.react(M,'warm','rest',2.5,J);
+  }
+ }
+ finishGroup(group){
+  const r=this.trip;
+  for(const id of group.ids){
+   r.landed.add(id);
+   const p=this.people[id];
+   p.speech=p.followUp=null;
+  }
+  if(group.ids.includes(K)){
+   this.settle(K,'actions','holdHands');
+   this.settle(W,'promises','escortEli');
+  }
+  if(group.ids.includes(A)){
+   this.settle(A,'promises','helpBaker');
+   this.settle(A,'actions','meetBaker');
+  }
+  if(group.ids.includes(J)&&group.ids.includes(M))this.settle(J,'promises','privacy');
+  if(group.ids.includes(W)&&r.topic==='leftAlone'){
+   this.settle(W,'promises','findFather');
+   this.settle(W,'actions','lookForDad');
+  }
+ }
  finishLanding(){
   const r=this.trip,{guest,helper,topic,helped,late}=r;
   // Keep the story outcome, but credit the person who actually intervened.
@@ -2283,18 +2348,7 @@ class Ride {
   }else if(topic==='private'){
    this.end[0]='Medzi štyrmi očami';this.end[1]='In private';
   }
-  if(r.guests.includes(K)){
-   this.settle(K,'actions','holdHands');
-   this.settle(W,'promises','escortEli');
-  }
-  if(r.guests.includes(A)){
-   this.settle(A,'promises','helpBaker');
-   this.settle(A,'actions','meetBaker');
-  }
-  if(r.guests.includes(J)&&r.guests.includes(M))this.settle(J,'promises','privacy');
   if(topic==='leftAlone'&&r.guests.includes(W)){
-   this.settle(W,'promises','findFather');
-   this.settle(W,'actions','lookForDad');
    this.end[0]='Červená šiltovka';this.end[1]='The red cap';
   }
   if(topic==='helpBaker'){
@@ -2319,9 +2373,9 @@ class Ride {
    else ending(helped?'Muž na prízemí prosil márne. Chlapec na ôsmom už prosiť nemusel.':'Muž na prízemí mával márne. Hore podržala dvere žena v žltom.',
     helped?'The man downstairs pleaded in vain. Upstairs, the boy didn’t even have to ask.':'The man downstairs waved in vain. Upstairs, the woman in yellow held the doors.');
   }else if(topic==='stairsJob')ending('Na schody odišiel s ponukou práce. Pondelok platí.','He took the stairs with a job offer. Monday still stands.');
-  else if(this.offer==='private'&&r.guests.includes(J)&&r.guests.includes(M))
+  else if(this.offer==='private'&&r.path[J]&&r.path[J]===r.path[M])
    ending('Pokračujú za rohom. Tentoraz bez publika.','They continue around the corner. This time in private.');
-  else if(topic==='bag'&&this.recalls(G,'carriedBag')&&r.guests.includes(M))
+  else if(topic==='bag'&&this.recalls(G,'carriedBag')&&r.path[G]===r.path[M])
    ending('Tašku jej vyniesol muž, ktorý chcel zavrieť.','The man who wanted to leave carried her bag all the way.');
   else if(topic==='apology'&&!helped&&helper===M)
    ending('Tanec odmietla. Dvere si od neho podržať nechala.','She turned down the dance. She let him hold the doors.');
@@ -2361,7 +2415,7 @@ class Ride {
    }:null);
    if(!this.people[to].speech)this.react(to,passing?'warm':'curious',passing?'reach':'rest',2,id);
   }
-  if(t>=ASCENT-2.25&&this.bagOwner===M&&!this.pass&&r.guests.includes(M)!==r.guests.includes(G))
+  if(t>=ASCENT-2.25&&this.bagOwner===M&&!this.pass&&r.path[M]!==r.path[G])
    this.passItem('bag',G);
   if(t<ASCENT)return;
   if(!r.arrived){
@@ -2382,18 +2436,22 @@ class Ride {
    r.resolved=true;this.held=false;
    if(!r.helped)this.sound('reverse');
    this.exitResponse();
-   r.stepAt=t+(r.showHeart?4.6:2);
-   if(r.extra!=null){r.extraAt=r.stepAt;r.stepAt+=2.5}
-   this.codaDuration=r.stepAt+3.9;
+   const start=t+(r.showHeart?4.6:2);
+   r.groups.forEach((group,i)=>{group.at=start+i*LANDING_GAP});
   }
-  if(r.extra!=null&&t>=r.extraAt+3.75)r.extraExited=true;
-  if(r.showHeart&&!r.thanked&&t>=r.stepAt-2.15){
+  if(!r.resolved)return;
+  if(r.showHeart&&!r.thanked&&t>=r.path[B].at-2.15){
    r.thanked=true;
    this.say(B,'Drží. Vďaka tebe!','Still there. Thanks to you!','laugh','rest',3,K);
    this.react(K,'laugh','wave',3.2,B);
   }
-  if(r.resolved&&!r.exited&&t>=r.stepAt+3.75){
-   r.exited=true;this.finishLanding();
+  for(const group of r.groups){
+   if(t<group.at||r.landed.has(group.ids[0]))continue;
+   if(!group.started)this.startGroup(group);
+   if(t>=group.at+LANDING_WALK)this.finishGroup(group);
+  }
+  if(!r.exited&&r.landed.size===r.guests.length){
+   r.exited=true;this.finishLanding();this.codaDuration=t+.15;
   }
  }
  finish(line,epilogue){
@@ -2403,7 +2461,7 @@ class Ride {
    this.runner=null;this.next=null;
    const has=i=>this.aboard(i);
    const quiet=!!(this.recalls(A,'teased')||this.music?.spoiled||this.music?.stops>=2);
-   this.trip={floor:0,index:0,helped:false,resolved:false,late:false,closing:false,quiet,music:has(A),exited:false,guests:[]};
+   this.trip={floor:0,index:0,helped:false,resolved:false,late:false,closing:false,quiet,music:has(A),exited:false,landed:new Set()};
    line=this.firstReply()||line;
   }
   this.say(...line);this.credits=0;
@@ -2423,7 +2481,7 @@ class Ride {
   if(this.mode==='coda'){
    this.credits+=dt;this.updateSpeech();this.updateItems();
    if(this.trip)this.travelUp(dt);
-   if(this.credits>=this.codaDuration){this.mode='end';if(!this.trip)this.sound('chime')}
+   if(this.credits>=this.codaDuration&&(!this.trip||this.trip.exited)){this.mode='end';if(!this.trip)this.sound('chime')}
    return;
   }
   if(this.mode!=='play')return;
@@ -3539,8 +3597,12 @@ function initialLayout(i,g){
 // He crosses on the right so his daughter can already be seen in the hall.
 const COURIER_LANE=.30;
 function outside(g){
- if(g.trip?.topic==='findDad'&&g.trip.arrived&&g.door>.01){
+ if(g.trip?.topic==='findDad'&&g.trip.arrived&&g.door>.01&&!g.trip.landed.has(K)){
   save();clip(-D,82,D*2,420);
+  if(g.trip.resolved){
+   const step=(g.credits-g.trip.path[K].at)/LANDING_WALK;
+   c.globalAlpha=1-ease((step-.78)/.22);
+  }
   const x=D*.38;
   oval(x,369,46,9,'#43223470');
   person(g,C,x,172,.41,-1,{face:'warm',pose:'wave'});
@@ -3645,14 +3707,22 @@ function drawPeople(g){
   }
   const r=g.trip;
   if(r?.resolved){
-   const step=g.credits-(i===r.extra?r.extraAt:r.stepAt);
-   if(r.guests.includes(i)&&step>=0){
-    const f=clamp(step/3.75),z=ease(f),child=i===K;
+   const path=r.path[i],step=path?g.credits-path.at:-1;
+   // Keep the aisle open while waiting. The next group starts from that
+   // position instead of jumping back to its place in the crowded cabin.
+   if(path!==r.groups[0]){
+    const room=ease((min(g.credits,path?.at??Infinity)-r.groups[0].at+.7)/1.7);
+    const lane=D*(i===A?.82:.53);
+    x=mix(x,(x<0?-1:1)*lane+x*(1-lane*2/U),room);
+   }
+   if(step>=0){
+    const f=clamp(step/LANDING_WALK),z=ease(f),child=i===K;
     if(child)lowerPicture=ease(step/1.35);
-    if(step>1.3&&r.partner!=null)face='warm';
-    const approach=ease(f*2.4),split=r.partner==null||i===r.extra?0:
-     r.guest===K?(child?1:-1)*(r.partner===C?-1:1):x<0?-1:1;
-    const size=mix(.72,.37,z),dir=i===r.extra?.76:r.topic==='findDad'?.18:r.guest===B?-.57:.57;
+    if(step>1.3&&path.ids.length>1)face='warm';
+    const approach=ease(f*2.4),[first,second]=path.ids;
+    const right=first===B||first===K&&second===W?first:second;
+    const split=second==null?0:i===right?1:-1;
+    const size=mix(.72,.37,z),dir=path.dir;
     x=mix(x,split*size*110,approach)+D*dir*ease((f-.51)/.49);
     s=mix(s,child?size*.79:size,approach);
     y=mix(y,480-470*(child?size*.79:size)-91*z,approach);
@@ -3663,28 +3733,27 @@ function drawPeople(g){
      save();c.globalAlpha=shadow*fade;
      oval(x,480-91*z,98*s,14*s,'#43223475');back();
     }
-   }else if(!r.guests.includes(i)){
-    const room=ease((g.credits-(r.extraAt??r.stepAt)+.7)/1.7),lane=D*.4;
-    x=mix(x,(x<0?-1:1)*lane+x*(1-lane*2/U),room);
    }
   }
   layers.push({i,x,y,s,side,walk,run,fade,lean,face,lowerPicture});
  }
- const child=g.people[K],girl=g.people[F];
- if(g.trip?.guest===K&&g.credits>=g.trip.stepAt+1.5)joinHands(layers,g.trip.partner);
+ const child=g.people[K],girl=g.people[F],escort=g.trip?.path?.[K];
+ if(escort&&g.credits>=escort.at+1.5)joinHands(layers,escort.ids[1]);
  else if(child.leavesWith!=null&&g.t-child.exit>1.92)joinHands(layers,child.leavesWith);
  else if(g.pending(K,'actions','holdHands')&&g.aboard(C)&&g.aboard(K)){
   const eli=layers.find(o=>o.i===K);
   if(eli&&roomFor(g,B)<1){
    const holding=ease((g.t+g.credits-g.reunion-.2)/1.3)*(1-roomFor(g,B));
-   const stepping=g.trip?.resolved&&g.trip.guest===K?ease((g.credits-g.trip.stepAt)/1.5):0;
+   const stepping=g.trip?.resolved&&escort?ease((g.credits-escort.at)/1.5):0;
    eli.lowerPicture=holding;
    eli.x-=92*eli.s*holding*(1-stepping);
   }
   joinHands(layers,C,K,false);
  }
  if(girl.leavesWith===G&&g.t-girl.exit>1.9)joinHands(layers,F,G);
- layers.sort((a,b)=>(a.i===K?1.25:a.s)-(b.i===K?1.25:b.s));
+ // A child is shorter, not farther away. Once walking, use her escort's depth.
+ const depth=o=>o.i!==K?o.s:escort?.started?o.s/.79+.001:1.25;
+ layers.sort((a,b)=>depth(a)-depth(b));
  for(let o of layers){
   const leaving=g.people[o.i].exit!==null;
   if(leaving){save();if(g.t-g.people[o.i].exit>1.8)clip(-D*g.door,80,2*D*g.door,430)}
@@ -4211,7 +4280,7 @@ function ui(){
   previousScene='';
  }
  const outsideId=(g.runner||g.approaching())?.id;
- const l=g.narration,scene=[g.boards,g.depart,outsideId,l?.sk,g.trip?.floor,g.trip?.helped,g.trip?.extraExited,g.trip?.exited].join('/');
+ const l=g.narration,scene=[g.boards,g.depart,outsideId,l?.sk,g.trip?.floor,g.trip?.helped,g.trip?.landed.size,g.trip?.exited].join('/');
  if(previousScene!==scene){
   previousScene=scene;
   if(riding){
