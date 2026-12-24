@@ -2749,7 +2749,12 @@ function drawHall(){
  for(let i=0;i<12;i++){
   const a=PI*i/6;line([-243+22*cos(a),168+22*sin(a),-243+26*cos(a),168+26*sin(a)],wood,2);
  }
- line([-254,162,-243,168,-247,147],wood,2.7);oval(-243,168,2.8,2.8,'#a35339');
+ // 13:58 — two minutes before the interview.
+ const minute=58,hour=13;
+ const shortHand=(hour%12+minute/60)*PI/6,longHand=minute*PI/30;
+ line([-243+13*sin(shortHand),168-13*cos(shortHand),-243,168,
+       -243+21*sin(longHand),168-21*cos(longHand)],wood,2.7);
+ oval(-243,168,2.8,2.8,'#a35339');
  back();
  save(16*inset,-10*inset);
  round(-310+16*inset,206,132-32*inset,27,2,'#183435',brass,2);
