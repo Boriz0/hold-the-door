@@ -47,13 +47,13 @@ nav{gap:10px}
 #action{justify-content:center;position:relative;height:clamp(56px,7.2svh,70px);gap:14px;min-width:clamp(270px,24vw,334px);padding:0 29px;border:1px solid #ffe4a8;border-radius:13px;font:700 18px var(--sans);letter-spacing:.005em;color:#352616;background:linear-gradient(180deg,#fbd994 0%,#edbb6b 95%);box-shadow:0 4px 0 #976031,0 6px 0 2px #0b1115,0 9px 16px #0006,0 0 30px #efa74619;touch-action:none;outline-offset:7px;transition:filter .15s}
 #action:before{content:'';position:absolute;inset:4px;border:1px solid #a369324f;border-radius:9px}
 #action.engaged,#action:not([data-mode=play]):active{transform:translateY(4px);color:#372000;background:#ffe7a4;box-shadow:inset 0 2px 6px #ae762c6e,0 0 18px #f9b2516b,0 0 45px #eda13b33}
-#action[data-mode=reopen]:after{content:"";position:absolute;bottom:5px;left:12px;right:12px;height:3px;border-radius:4px;background:#844417;transform:scaleX(var(--remaining,1));transform-origin:left}
-#action[data-mode=leaving]{background:#373e3e;color:#ffe4ad;border-color:#976d45;box-shadow:inset 0 2px 6px #0005;cursor:default}
+#action[data-mode=reopen]:after{content:"";position:absolute;bottom:5px;left:12px;right:12px;height:3px;border-radius:4px;background:#844417;transform:scaleX(var(--remaining,1));transform-origin:center}
+#action[data-mode=leaving],#action[data-mode=coda]{background:#373e3e;color:#ffe4ad;border-color:#976d45;box-shadow:inset 0 2px 6px #0005;cursor:default;pointer-events:none}
 #action svg{height:25px;width:25px}
 #action[data-mode=start] svg{width:20px}
+@media(max-height:940px){#action[data-mode=end]+#hint{display:none}}
 #byline{margin:0;text-align:center;color:#b4bdba;font:13px/1.35 var(--sans)}
 #byline strong{font-weight:600;color:var(--gold)}
-#action:not([data-mode=start]):not([data-mode=end])~#byline{visibility:hidden}
 @media(max-height:540px) and (orientation:landscape){#byline{font-size:12px;margin-top:-3px}}
 #hint{color:#b4bdba;text-align:center;font-size:14px;margin:2px 0 0;line-height:1.4;text-wrap:balance}
 @media(max-height:760px) and (min-width:761px){main{width:min(94vw,max(768px,calc((100svh - 254px)*2.2)));padding:10px 0 12px}header{margin-bottom:13px}#frame{height:min(45vw,max(276px,calc(100svh - 254px)))}#caption{min-height:86px}#hint{font-size:13px}}
@@ -64,6 +64,11 @@ main{width:min(95vw,680px);padding:12px 0 13px}header{margin-bottom:14px}.brand{
 #action{min-width:min(310px,86vw);font-size:17px}
 }
 @media(max-width:385px){.brand .mark{display:none}#hint{font-size:12px}nav{gap:3px}#languages button{width:28px}.tool{width:32px;height:34px}}
+@media(max-height:540px) and (orientation:portrait){
+ main:has(#action[data-mode=end]) #frame{min-height:195px;height:clamp(195px,calc(100svh - 268px),265px)}
+ #caption{padding:7px 4px;min-height:90px;gap:6px}#words{font-size:18px}
+ main{padding-block:6px}header{margin-bottom:8px}#controls{gap:9px}
+}
 /* A mobile preview can start with a full width and almost no height. */
 @media(max-width:760px) and (max-height:239px){#frame{height:min(94vw,520px)}}
 @media(min-width:560px) and (min-height:260px) and (max-height:540px) and (orientation:landscape){
@@ -93,21 +98,26 @@ header{grid-column:1/3;grid-row:1;align-self:start;margin:0 0 7px}h1{font-size:2
  #action{height:42px}
  #hint{font-size:11px}
 }
+@media(min-width:761px) and (min-height:541px) and (max-height:990px){
+ #controls:has(#statsChoice:not([hidden])){gap:9px}
+ main:has(#statsChoice:not([hidden])) #caption{min-height:0;padding:6px 0 10px;gap:4px}
+ main:has(#action[data-mode=end]) #frame{max-height:calc(100svh - clamp(296px,39svh,332px))}
+ #action[data-mode=end]+#hint{display:none}
+}
 #speech{position:absolute;inset:0;pointer-events:none;overflow:hidden}
+.bubble span::before,.bubble span::after{content:"";position:absolute;inset:auto .94em .26em;height:2px;border-radius:2px;background:#a674452c}
+.bubble span::after{background:#966333bc;transform-origin:center;transform:scaleX(var(--left,1))}
+#speech.preview .bubble span::before,#speech.preview .bubble span::after{display:none}
 .bubble{position:absolute;top:0;left:0;width:max-content;max-width:min(16em,calc(50% - 15px));color:#322230;font:650 clamp(14px,min(2.2vw,2.52svh),19px)/1.27 var(--sans);text-align:center;--paper:#fff3d9;--ink:#392636}
 @media(max-width:480px){
  #speech .bubble.full{font-size:clamp(12px,3.8vw,14px);line-height:1.16}
- #speech .bubble.full>span{padding:.37em .55em}
+ #speech .bubble.full>span{padding:.4em .6em .67em}
 }
-#speech .bubble.crowded{font-size:clamp(12px,2vw,17px)}
-#speech .bubble.crowded.compact{max-width:min(16em,calc(33.333% - 13px))}
-#speech .bubble.crowded.four{max-width:min(16em,calc(25% - 12px))}
-#speech .bubble.crowded span{padding:.44em .48em}
 .bubble span,.bubble svg{opacity:var(--alpha,1)}
 .bubble span{position:relative;z-index:1;box-shadow:0 3px 8px #0e0a1680;display:block;overflow-wrap:anywhere;text-wrap:balance;padding:.57em .87em;border-radius:1.04em;border:2px solid var(--ink);background:var(--paper)}
 .bubble svg{position:absolute;z-index:0;inset:0;width:100%;height:100%;overflow:visible;fill:var(--paper);stroke:var(--ink);stroke-width:2;stroke-linejoin:round}
 #caption[hidden]+#controls{margin-top:clamp(20px,3.8svh,34px)}
-@media(max-width:480px){.bubble span{padding:.49em .69em}}
+@media(max-width:480px){.bubble span{padding:.49em .69em .72em}}
 @media(min-width:560px) and (min-height:260px) and (max-height:540px) and (orientation:landscape){
  #caption[hidden]+#controls{grid-row:2/4;align-self:center;margin:0}
 }
@@ -173,7 +183,10 @@ const travel=[0,0,8.35,19.65,11.4,10.15,12.8,12.8,10.4,12.8];
 const approachLimit=[0,0,0,.045,.085,.12,.015,.205,.085,.14];
 const ENTRY_POINT=.78,REOPEN_WINDOW=2;
 const ASCENT=16,TOP_FLOOR=8;
-const LANDING_WALK=3.75,LANDING_GAP=1.85;
+const LANDING_WALK=4.1,LANDING_GAP=1.85;
+const SPEECH_GAP=1.5;
+// Both translations share a lifetime so switching languages never costs reading time.
+const readingTime=(sk,en)=>max(4,2+max(sk.length,en.length)/12);
 const RIDE_LIMIT=224,EXIT_DURATION=4.5,OPEN_DELAY=2.35,EXIT_INTERVAL=2.65;
 const names=[
  ['Žena v žltom','Woman in yellow'],['Chlapec so slúchadlami','Boy with headphones'],
@@ -191,7 +204,7 @@ class Ride {
  constructor(play=false){
   this.mode=play?'play':'start';this.t=0;this.age=0;this.held=false;this.door=1;this.speed=0;
   this.people=names.slice(0,NARRATOR).map((_,i)=>passenger(i));this.narration=null;
-  this.ready=2.25;this.safe=0;this.pulse=0;this.presses=[];this.taps=0;this.exitTaps=0;this.holdMs=0;this.abuse=0;this.spamAt=-20;
+  this.ready=2.25;this.safe=0;this.pulse=0;this.presses=[];this.taps=0;this.holdMs=0;this.abuse=0;this.spamAt=-20;
   this.caught=0;this.failed=null;this.last=null;this.next=null;this.angry=false;this.shamed=false;
   this.underPressure=false;this.redeemed=false;this.flower=-1;this.whisper=0;this.depart=0;
   this.reopens=0;this.lastReopen=-10;this.nearMisses=0;this.walkout=null;this.reopenUntil=null;this.lastFullReopen=-10;
@@ -199,7 +212,7 @@ class Ride {
   this.queueDone=null;this.reunion=null;this.pictureAt=null;this.dadLeft=false;this.deadline=RIDE_LIMIT;
   this.extension=null;this.cakeTilt=-10;this.berryLost=false;this.berryFellAt=null;this.cakeRescue=null;this.cakeHeart=false;
   this.familyExit=null;this.afterDanceReopens=0;
-  this.trip=null;
+  this.trip=null;this.lastSpoken=-Infinity;
   this.bagOwner=G;this.parcelOwner=C;this.pass=null;
   this.parcelOffered=false;this.familyHome=false;
   this.interview=null;this.offer=null;this.honest=false;this.music=null;this.lastArrival=null;
@@ -262,7 +275,7 @@ class Ride {
    this.react(M,this.shamed?'sad':'annoyed','rest',3,'hall');
   }
   if(id===C){
-   this.say(C,'Podržíte mi? Mám plné ruky!','Could you hold it? My hands are full!','anxious','wave');
+   this.say(C,'Už len posledný balík!','Just one last parcel!','anxious','wave');
    this.react(T,'annoyed','rest',3,'hall');this.react(G,'curious','rest',3,'hall');
    this.react(F,'warm','rest',3,'hall');this.react(M,'anxious','watch',3,'down');
   }
@@ -333,18 +346,17 @@ class Ride {
   if(!item)return;
   item.state=state;item.ended=this.t+this.credits;
  }
- ask(from,to,key,...words){
-  if(!this.exchange(from,to,...words))return false;
-  this.begin('questions',key,from,to);
-  return true;
+ ask(from,to,key,sk,en,mood,pose,listener){
+  return this.exchange(from,to,sk,en,mood,pose,listener,()=>this.begin('questions',key,from,to));
  }
  // Resolve the reply only when it can be heard. If the doors cut the
  // conversation short, we can still deliver it in the moving lift.
- answer(from,key,...words){
+ answer(from,key,sk,en,mood,pose,listener){
   const q=this.pending(from,'questions',key);
-  if(!q||!this.exchange(q.to,from,...words))return false;
-  this.settle(from,'questions',key);
-  return true;
+  return !!q&&this.exchange(q.to,from,sk,en,mood,pose,listener,()=>{
+   this.settle(from,'questions',key);
+   if(key==='daylight')this.remember(C,'answeredEli');
+  });
  }
  // A queued line can be replaced. Only visible lines create memories.
  heard(line){
@@ -356,12 +368,16 @@ class Ride {
   if(from===to||this.pass||!this.aboard(from)||!this.aboard(to))return false;
   this.begin('actions',item,from,to);
   this.pass={item,from,to,at:this.t+this.credits,duration};
+  this.sound(item==='bag'?'bag':'cardboard');
   this.react(from,'warm','reach',duration+.5,to);
   this.react(to,'warm','reach',duration+.5,from);
   return true;
  }
  updateItems(){
   const now=this.t+this.credits,h=this.pass;
+  if(this.flower>=0&&this.once('wrapping',now>=this.flower))this.sound('wrapping');
+  if(this.pictureAt!==null&&this.once('drawing',now>=this.pictureAt-.55))this.sound('paper');
+  if(this.berryFellAt!==null&&this.once('berryDrop',now>=this.berryFellAt+1.08))this.sound('berry');
   if(h&&now>=h.at+h.duration){
    this.settle(h.from,'actions',h.item);
    this.pass=null;
@@ -397,14 +413,34 @@ class Ride {
    this.remember(p.id,'scare'+r.id,personal?-2:-1);
   }
  }
- // Only deliver a reply while its speaker is present and the exchange is still relevant.
+ // Reserve the next opening across the whole scene. An existing bubble owns
+ // its full lifetime, including when a second speaker joins in.
+ speechSlot(id){
+  let at=max(this.t+this.credits,this.lastSpoken+SPEECH_GAP);
+  const ends=[];
+  for(const p of this.people){
+   if(p.speech){
+    ends.push(p.speech.until);
+    if(p.id===id)at=max(at,p.speech.until);
+   }
+   if(p.followUp&&p.id!==id){
+    at=max(at,p.followUp.at+SPEECH_GAP);
+    ends.push(p.followUp.until);
+   }
+  }
+  ends.sort((a,b)=>b-a);
+  return ends.length>1?max(at,ends[1]):at;
+ }
+ // A short-lived aside that missed its moment becomes a gesture instead
+ // of a backlog of comments about things that already happened.
  reply(id,sk,en,face='curious',pose='rest',gaze='hall',fact=null){
   const p=this.people[id];
   if(!this.aboard(id)&&this.runner?.id!==id)return;
-  if(p.followUp||p.speech&&this.t<p.speech.readBy)return;
-  if(this.people.filter(o=>o.id!==id&&o.speech&&(o.inside||o.id===this.runner?.id)).length>=3)return;
-  this.say(id,sk,en,face,pose,3,gaze,fact);
-  return true;
+  if(p.followUp||this.speechSlot(id)>this.t+this.credits+.85){
+   if(!p.speech&&!p.followUp)this.react(id,face,pose,1.8,gaze);
+   return false;
+  }
+  return this.say(id,sk,en,face,pose,3,gaze,fact);
  }
  // A response turns both participants towards each other. Don't resurrect a missed line.
  exchange(from,to,sk,en,mood='warm',pose='rest',listener='curious',fact=null){
@@ -436,20 +472,20 @@ class Ride {
   const p=this.people[id];
   if(p&&(p.gone||this.trip?.landed.has(id)||(!p.inside&&this.runner?.id!==id)))return;
   const now=this.t+this.credits;
-  this.lastSpoken=now;
   if(id===NARRATOR){this.narration={id,sk,en};return}
-  // An interruption from the same person waits for the current thought.
-  // Keep only the latest follow-up so button mashing can't build a backlog.
-  const current=p.speech;
-  const at=current?max(now,current.readBy):now;
-  const length=max(sk.length,en.length);
-  const line={sk,en,face,pose,gaze,seconds,fact,at,readBy:at+max(2.3,.85+length*.058),until:at+max(2.8,1.7+length*.067)};
-  if(at>now){
-   current.until=at;p.followUp=line;
-  }else{
-   p.speech=line;p.followUp=null;this.heard(line);
-  }
-  this.react(id,face,pose,seconds,gaze);
+  const at=this.speechSlot(id),until=at+readingTime(sk,en);
+  const line={sk,en,face,pose,gaze,seconds,fact,at,until};
+  if(at>now||p.speech)p.followUp=line;
+  else this.speak(p,line,now);
+  return true;
+ }
+ speak(p,line,now){
+  // Start the timer, voice and any knowledge conveyed by the line together.
+  line.until=now+readingTime(line.sk,line.en);
+  line.at=this.lastSpoken=now;
+  p.speech=line;p.followUp=null;
+  this.react(p.id,line.face,line.pose,line.seconds,line.gaze);
+  this.heard(line);
  }
  quiet(n,id){
   if(id===undefined)return this.t-this.lastSpoken>n;
@@ -457,26 +493,28 @@ class Ride {
   return !p.speech||(!p.followUp&&this.t-p.speech.at>n);
  }
  updateSpeech(){
+  const now=this.t+this.credits;
+  let active=0,next=null;
   for(const p of this.people){
-   if(p.speech&&this.t+this.credits>=p.speech.until){
-    p.speech=p.followUp;p.followUp=null;
-    if(p.speech){
-     const s=p.speech;this.heard(s);
-     this.react(p.id,s.face,s.pose,s.seconds,s.gaze);
-    }
+   if(p.speech&&now>=p.speech.until)p.speech=null;
+   if(p.speech)active++;
+   if(!p.followUp)continue;
+   if(p.gone||this.trip?.landed.has(p.id)||!p.inside&&this.runner?.id!==p.id){
+    p.followUp=null;continue;
    }
+   if(!p.speech&&p.followUp.at<=now+1e-9&&(!next||p.followUp.at<next.followUp.at))next=p;
   }
+  if(next&&active<2&&now+1e-9>=this.lastSpoken+SPEECH_GAP)this.speak(next,next.followUp,now);
  }
  sound(id){this.sfx.push(id)}
+ // One footfall per half stride, even when two people walk side by side.
+ walkingSounds(elapsed,dt,duration,angle){
+  if(elapsed<=0||elapsed>=duration*.87)return;
+  const pace=angle/(duration*PI);
+  if(Math.floor(elapsed*pace)!==Math.floor(max(0,elapsed-dt)*pace))
+   this.sound(elapsed<duration*.44?'step':'distantStep');
+ }
  button(down){
-  if(this.trip){
-   if(this.canHelp()&&down!==this.held){
-    this.held=down;this.sound(down?'button':'release');
-    if(down)this.exitTaps++;
-    if(down&&this.credits>=ASCENT)this.holdExit();
-   }
-   return;
-  }
   if(this.mode!=='play'||this.walkout||this.held===down)return;
   this.held=down;
   const r=this.runner,now=this.t;
@@ -612,13 +650,18 @@ class Ride {
    p.doubleTake={at:this.t,face};
    this.react(id,face,pose,n===1?2.4:4,n===1&&p.inside?'hall':'you');
   }
-  if(r)r.answerAt=this.t+.46;
+  if(r)r.answerAt=this.t+SPEECH_GAP;
   if(!passengers.length)return;
   // The full closure gets its own objection. Keep the existing final warning and walkout.
   if(this.reopens>=2)this.beats.add('impatient');
   if(this.reopens===4||(this.music?.spoiledAt===this.t&&this.aboard(T)))return;
-  const speak=(id,sk,en,pose='rest',gaze='you')=>this.aboard(id)&&
-   this.reply(id,sk,en,this.people[id].face,pose==='palm'&&passengers.length>3?'rest':pose,gaze);
+  const speak=(id,sk,en,pose='rest',gaze='you')=>{
+   if(!this.aboard(id))return false;
+   const face=this.people[id].face;
+   if(pose==='palm'&&passengers.length>3)pose='rest';
+   if(!r&&this.reopens===1)return this.say(id,sk,en,face,pose,3,gaze);
+   return this.reply(id,sk,en,face,pose,gaze);
+  };
   if(r?.id===K&&this.aboard(C)){
    this.beats.add('dadSave');
    const first=this.people[K].memory.closedReopens===1;
@@ -696,14 +739,19 @@ class Ride {
    if(!first){
     if(this.berryLost)return;
     this.berryLost=true;this.berryFellAt=this.t;
+    if(this.aboard(F)){
+     this.react(F,'shocked','reach',2.4,B);
+     this.remember(F,'steadiedCake');
+    }
    }
-   this.say(B,first?'Jaj! Tá torta…':'Jahoda je na zemi!',first?'Oh! The cake—':'There goes the strawberry!','shocked');
+   if(first)this.reply(B,'Jaj! Tá torta…','Oh! The cake—','shocked','rest','down');
+   else this.say(B,'Jahoda je na zemi!','There goes the strawberry!','shocked');
    if(!first&&this.aboard(K))this.reply(K,'Mám ju chytiť?!','Should I catch it?!','anxious','reach');
    if(this.aboard(F))this.exchange(F,B,first?'To je mamina torta!':'Nevadí! Hlavne ju nepustite!',first?'That’s my mum’s cake!':'Never mind! Just don’t drop it!','anxious','reach');
    else this.reply(W,'Opatrne!','Careful!','anxious');
   }else if(r.id===J){
-   this.say(J,first?'Prepáčte, ja sa ponáhľam…':'Vážne? Zase?!',first?'Excuse me, I’m in a hurry—':'Really? Again?!','annoyed','palm');
-   if(this.aboard(M))this.say(M,first?'Ja za tie dvere nemôžem!':'Prosím vás, pustite ju dnu!',first?'I’m not the one doing that!':'Please let her in!','shocked','palm',3,first?J:'you');
+   this.reply(J,first?'Prepáčte, ja sa ponáhľam…':'Vážne? Zase?!',first?'Excuse me, I’m in a hurry—':'Really? Again?!','annoyed','palm','you');
+   if(this.aboard(M))this.reply(M,first?'Ja za tie dvere nemôžem!':'Prosím vás, pustite ju dnu!',first?'I’m not the one doing that!':'Please let her in!','shocked','palm',first?J:'you');
    else this.reply(W,'Toto už robí dlho.','This has been going on for ages.','annoyed');
   }else{
    this.say(A,first?'Hej! Pozor na mechy!':'Tak hrať či nehrať?!',first?'Hey! Mind the bellows!':'Do you want me to play or not?!','shocked');
@@ -711,9 +759,17 @@ class Ride {
    else this.reply(T,'Tentoraz ho chcem počuť.','This time I want to hear him.','annoyed','rest','you');
   }
  }
+ dropUnsaidReactions(){
+  for(const p of this.people)if(p.followUp&&!p.followUp.fact)p.followUp=null;
+ }
  giveUp(r){
   if(r.retreat!==null||r.commit)return;
   r.retreat=this.t;r.from=r.p;
+  // Appeals to let this runner in are stale. Keep every line already on screen.
+  this.dropUnsaidReactions();
+  const goodbye=(sk,en,face,to='you')=>{
+   if(!this.reply(r.id,sk,en,face,'rest',to))this.react(r.id,face,'rest',2,'down');
+  };
   for(const p of this.waiting())this.remember(p.id,'lost'+r.id,-1);
   if(r.id>=B){
    if(r.id===B){
@@ -723,12 +779,12 @@ class Ride {
     this.say(helper,'Pozor, kĺže sa! Chyťte ju zospodu!','It’s slipping! Hold it underneath!','shocked','reach',3,B);
     if(helper!==W)this.react(W,'shocked','reach',2.4,B);
     if(this.aboard(C)&&helper!==C)this.react(C,'anxious','reach',2.4,B);
-    this.say(B,'Mám ju! Radšej pôjdem pešo.','Got it! I’ll take the stairs.','anxious','rest',3,helper);
+    this.react(B,'anxious','rest',2,helper);
    }else if(r.id===J){
-    this.say(J,'Idem pešo. Vidíme sa hore.','I’ll walk. See you upstairs.','angry');
+    goodbye('Idem pešo. Vidíme sa hore.','I’ll walk. See you up there.','angry');
     if(this.aboard(M))this.reply(M,'Počkajte! Ja som ten…','Wait! I’m the one—','shocked','wave');
    }else{
-    if(!this.headingToStairs(A))this.say(A,'Na schodoch je lepšia akustika.','Better acoustics in the stairwell.','annoyed');
+    if(!this.headingToStairs(A))goodbye('Na schodoch to znie lepšie.','Sounds better on the stairs.','annoyed');
     this.reply(this.aboard(G)?G:T,'Ani jednu pesničku?','Not even one song?','sad');
    }
   }else if(r.id===K){
@@ -738,12 +794,13 @@ class Ride {
     this.remember(p.id,'familyLeft',-1);
     this.react(p.id,'sad','rest',8,'down');
    }
-   this.say(K,dad?'Oci, ja sa bojím!':'Ja radšej počkám tu.',dad?'Dad, I’m scared!':'I’ll wait out here.','sad');
+   goodbye(dad?'Oci, ja sa bojím!':'Ja radšej počkám tu.',dad?'Dad, I’m scared!':'I’ll wait out here.','sad',dad?C:'you');
    if(dad){
     this.dadLeft=true;
-    this.say(C,'Zostaň tam, Eli. Idem ja!','Stay there, Eli. I’m coming out!','anxious','reach',3,'hall');
-    this.leave(this.people[C]);
-    this.safe=max(this.safe,this.t+EXIT_DURATION);
+    const father=this.people[C];
+    this.say(C,'Počkaj, Eli! Idem za tebou!','Wait, Eli! I’m coming!','anxious','reach',3,'hall');
+    this.leave(father,(father.followUp||father.speech).at);
+    this.safe=max(this.safe,father.exit+EXIT_DURATION);
     this.react(T,'sad','rest',4,'down');
    }else{
     this.say(W,'Eli, ja ti ho hore nájdem.','Eli, I’ll find him upstairs for you.','warm','wave',3,K,()=>{
@@ -751,12 +808,12 @@ class Ride {
     });
    }
   }else if(r.id===C){
-   this.say(C,'Dosť. S týmto riskovať nebudem.','Enough. I won’t risk dropping this.','angry');
+   goodbye('Dosť. To nerisknem.','Enough. I won’t risk it.','angry');
    this.reply(T,'Veď už mal jednu nohu dnu!','He was almost in!','angry','palm','you');
   }else{
    const k=r.id-2;
-   this.say(r.id,['Viete čo? Pôjdem pešo.','Nechcem vám byť na príťaž.','To vám príde vtipné?'][k],
-    ['You know what? I’ll take the stairs.','I don’t want to be a bother.','You think that’s funny?'][k],r.id===G?'sad':'angry','rest',3);
+   goodbye(['Radšej pôjdem pešo.','Nechcem zavadzať.','To vám príde vtipné?'][k],
+    ['I’ll take the stairs.','I’ll get out of the way.','You think that’s funny?'][k],r.id===G?'sad':'angry');
   }
   this.react(W,'sad','rest',4,'hall');this.react(T,'sad','rest',4,'down');
   if(this.people[M].inside)this.react(M,'shocked','rest',3,'hall');
@@ -791,7 +848,7 @@ class Ride {
   this.caught++;this.safe=now+1.65;this.sound('step');
   this.react(W,'warm','rest',3,'hall');this.react(T,'curious','rest',2,'hall');
   if(id===M){
-   if(p.memory.closedReopens>1)this.say(M,'Som dnu. Teraz už môžeme ísť?','I’m in. Can we go now?','annoyed','watch');
+   if(p.memory.closedReopens>1)this.react(M,'annoyed','watch',2.4,'you');
    else if(r.breaks>=2||this.abuse)this.say(M,'Už som nevedel, či mám bežať.','I couldn’t tell if I should keep running.','anxious','rest',3.4);
    else if(r.near||r.saves)this.say(M,'V poslednej sekunde! Zachránili ste ma.','Just in time! You saved me.','laugh','wave',3.5);
    else this.say(M,'Ďakujem! Zachránili ste ma.','Thank you! You saved me.','laugh','wave',3.5);
@@ -804,18 +861,19 @@ class Ride {
   }
   if(id===F){
    if(teased){
-    this.say(F,'Sú celé? Mama má dnes osemdesiat…','Are they all right? Mum turns eighty today…','anxious','rest',4,'down');
+    this.say(F,'Sú celé? Mama má osemdesiat…','Are they OK? Mum’s eighty…','anxious','rest',4,'down');
     if(this.aboard(G))this.react(G,'anxious','rest',3,F);
     this.react(W,'sad','rest',3,F);this.react(T,'anxious','rest',3,F);
     this.queueNext(this.aboard(G)?5.35:3.65);
     return;
    }
    this.say(F,'Vďaka! Mama má osemdesiat.','Thanks! Mum’s eighty today.','laugh','rest',3);
+   this.giftAt=(p.followUp||p.speech).until;
    this.react(G,'warm','rest',4,'hall');this.react(T,'warm','rest',3,'hall');
    this.react(M,'anxious','watch',3,'down');
   }
   if(id===C){
-   this.say(C,r.breaks?'Už som sa zľakol. Tak môžeme…':'Vďaka. Tak môžeme…',r.breaks?'That was close. We can go…':'Thanks. We can go…','warm');
+   this.say(C,r.breaks?'Uf. Tak môžeme…':'Vďaka. Tak môžeme…',r.breaks?'Phew. We can go…':'Thanks. We can go…','warm');
    this.queueNext(1.5);
    return;
   }
@@ -840,20 +898,25 @@ class Ride {
    return;
   }
   if(id===B){
-   if(this.familyExit!==null&&!this.berryLost)this.say(B,'Ďakujem. Už ju držím.','Thank you. I’ve got it now.','calm');
-   else this.say(B,this.berryLost?'Prepáčte tú dieru v kréme…':'Uf! Je celá.',this.berryLost?'Sorry about the gap in the icing…':'Phew! Still in one piece.',this.berryLost?'sad':'laugh');
+   if(this.berryLost)this.say(B,'Tá diera v kréme…','That dent in the icing…','sad');
+   else this.react(B,this.familyExit!==null?'calm':'warm','rest',2,'down');
     this.queueNext(3.2);return;
   }
   if(id===J){
    this.honest=!!r.honest;
-   if(this.aboard(M))this.say(J,'Tak vy ste pán Kováč?','So you’re Mr Kováč?','curious','rest',3,M,'knowsKovac');
+   if(this.aboard(M)&&this.aboard(G)&&this.redeemed){
+    this.interview='bag';
+    this.say(J,'Pán Kováč, kto vás poprosil o tú tašku?','Mr Kováč, who asked you to carry that bag?','curious','rest',3,M,'knowsKovac');
+   }
+   else if(this.aboard(M))this.say(J,'Tak vy ste pán Kováč?','So you’re Mr Kováč?','curious','rest',3,M,'knowsKovac');
    else if(this.recalls(J,'stairs'))this.say(J,'Rýchlo na ôsme, prosím!','Eighth floor, quick, please!','anxious','palm',3,'you');
+   else if(!r.askedWhere)this.say(J,'Pán Kováč… Kde je?','Mr Kováč… Where is he?','anxious','rest',3,'hall','knowsKovac');
    else this.say(J,'Hľadám pána Kováča. Mal tu byť.','I’m looking for Mr Kováč. He was due here.','anxious','rest',3,'hall','knowsKovac');
    this.queueNext(3);return;
   }
   if(id===A){
    if(teased)this.say(A,'Tu hrať nebudem.','I’m not playing in here.','annoyed','rest',3,'you');
-   else this.say(A,'Stihneme ešte jednu krátku?','Time for a quick tune?','warm','rest',3,'hall');
+   else this.react(A,'warm','rest',3,this.aboard(G)?G:'hall');
    this.finishQueue();return;
   }
   this.queueNext(id===F?3.65:3.05);
@@ -872,7 +935,10 @@ class Ride {
   let now=this.t,a=now-r.at,id=r.id,p=this.people[id];
   if(r.retreat!==null){
    const back=now-r.retreat;
-   if(back>.85){r.step+=dt*6.3;r.p=max(0,r.from-(back-.85)*.18)}
+   if(back>.85){
+    if(back<3.2&&Math.floor(r.step/PI)!==Math.floor((r.step+dt*6.3)/PI))this.sound('distantStep');
+    r.step+=dt*6.3;r.p=max(0,r.from-(back-.85)*.18);
+   }
    if(back>3.9){
     this.runner=null;
     if(this.walkout)return;
@@ -909,7 +975,8 @@ class Ride {
      if(this.aboard(C)){
       const again=this.recalls(C,'sawEliClosing');
       this.remember(C,'sawEliClosing',-1);
-      this.say(C,again?'Prosím vás, nerobte jej to!':'Stojte! To je moja dcéra!',again?'Please, don’t do this to her!':'Wait! That’s my daughter!','angry','palm');
+      if(again&&this.people[C].speech)this.react(C,'angry','palm',2.5,'you');
+      else this.say(C,again?'Prosím vás, nerobte jej to!':'Stojte! To je moja dcéra!',again?'Please, don’t do this to her!':'Wait! That’s my daughter!','angry','palm');
       this.reply(K,'Oci?!','Dad?!','shocked','wave');
      }else this.say(W,'Veď je to ešte dieťa!','She’s just a kid!','angry','palm');
      this.react(M,'shocked','rest',3,'hall');this.react(G,'anxious','rest',3,'hall');
@@ -938,7 +1005,8 @@ class Ride {
     if(r.checked&&now-r.askedAt>1.55&&this.once('steady'+id,true)){
      if(id===K&&this.aboard(C))this.exchange(C,K,'Pozeraj na mňa, Eli. Chytím ťa.','Look at me, Eli. I’ll catch you.','warm','reach','anxious');
      else if(id===B&&this.aboard(F)){
-      if(this.exchange(F,B,'Podajte mi kraj podnosu.','Pass me the edge of the tray.','anxious','reach'))this.remember(F,'steadiedCake');
+      this.react(F,'anxious','reach',2,B);
+      this.remember(F,'steadiedCake');
      }
      else this.exchange(W,id,'Teraz ich už drží. Poďte.','They’re staying open now. Come on.','warm','wave','anxious');
     }
@@ -977,10 +1045,10 @@ class Ride {
   if(id>=B){this.laterArrival(r,beat);return}
   if(id===M){
    if(r.hope&&!r.breaks){
-    if(beat('running',2.65))this.reply(M,'Ďakujem, už bežím!','Thanks! I’m coming!','warm','wave','you');
+    if(beat('running',2.65))this.react(M,'warm','wave',1.8,'you');
     if(beat('bet',3.65))this.reply(T,'To nedá.','He won’t make it.','curious','phone');
     if(beat('look',4.95))this.reply(W,'Stihne to.','He’s going to make it.','warm');
-   }else if(!r.hope&&beat('wave',1.45))this.reply(T,'On máva na nás?','Is he waving at us?','curious');
+   }else if(!r.hope&&beat('wave',1.45))this.react(T,'curious','rest',2.3,M);
   }else if(id===G){
    if(beat('watch',2.45)){
     if(man&&this.recalls(M,'teased'))this.reply(M,'Mám pohovor. Prosím, už sa s tým nehrajte.','I have an interview. Please stop playing with that.','anxious','palm','you');
@@ -991,7 +1059,7 @@ class Ride {
     this.reply(G,'Veď ja sa ponáhľam…','I’m going as fast as I can…','anxious','rest','you');
     this.react(W,'warm','rest',2,'hall');
    }
-   if(beat('comfort',5.75))this.reply(W,'Len pokojne, pani.','Take your time, dear.','warm','wave');
+   if(beat('comfort',5.75))this.react(W,'warm','wave',2.8,G);
    if(beat('protest',9.2)){
     this.angry=true;
     if(man){
@@ -1005,7 +1073,7 @@ class Ride {
     }
     this.react(G,'sad','rest',4.5,'down');this.react(W,'shocked','rest',3,'hall');
    }
-   if(this.angry&&beat('retort',10.05)){
+   if(this.angry&&beat('retort',10.74)){
     this.shamed=true;
     if(man&&this.recalls(W,'scare'+M))this.say(W,'Veď aj vy ste sa báli, že vám zavrú!','You were afraid we’d shut you out too!','angry','palm',3.5,M);
     else this.say(W,man?(this.recalls(W,'rescued'+M)?'Na vás sme ich otvorili v poslednej sekunde!':'A na vás sme nečakali?!'):'Pozri sa na ňu. Ako má bežať?',
@@ -1013,15 +1081,15 @@ class Ride {
     if(man){this.react(M,'sad','rest',6,'down');this.people[M].mood='sad'}
     this.react(T,man?'shocked':'sad','rest',4,man?'hall':'down');
    }
-   if(this.shamed&&beat('overheard',12.15))this.reply(G,'Nevadí. Pôjdem ďalším…','It’s all right. I’ll take the next one…','sad','rest','down');
+   if(this.shamed&&beat('overheard',12.15))this.react(G,'sad','rest',2.2,'down');
    if(beat('aid',13.5)){
     if(man&&r.breaks<2){
-     this.say(M,'Nie, počkajte! Ja… vezmem vám tašku.','No, wait! I’ll… I’ll take your bag.','anxious','reach',4.5,'hall');
+     this.say(M,'Ja… vezmem vám tašku.','I’ll… I’ll take your bag.','anxious','reach',4.5,'hall');
      this.redeemed=true;this.underPressure=false;
     }else this.reply(T,'Nie! My počkáme.','No! We’ll wait.','warm','wave');
     this.react(G,'warm','rest',4);
    }
-   if(beat('relief',15.68)&&this.redeemed)this.reply(G,'Ďakujem vám, mladý pán.','Thank you, young man.','warm');
+   if(beat('relief',15.68)&&this.redeemed)this.react(G,'warm','reach',2.4,M);
   }else if(id===F){
    if(beat('flowers1',2.15)){
     if(this.recalls(T,'lost'+G)){
@@ -1031,33 +1099,26 @@ class Ride {
      this.people[M].mood='calm';this.react(W,'warm','rest',3,'hall');
     }else this.reply(T,'A teraz celé kvetinárstvo.','And now the whole flower shop.','laugh','phone');
    }
-   if(beat('flowersAside',3.6)){
-    if(this.recalls(T,'lost'+G))this.exchange(W,T,'Ešte jej môžeme pomôcť.','We can still help this one.','warm');
-    else if(man&&this.shamed)this.reply(W,'A čo váš pohovor?','What about your interview?','curious');
-    else this.reply(F,'Počula som vás!','I heard that!','laugh','wave');
+   if(beat('flowersAside',3.9)){
+    this.react(W,'warm','rest',2.5,man&&this.shamed?M:T);
+    this.react(F,'warm','wave',2,'hall');
    }
-   if(beat('flowersAnswer',5.2)&&man&&this.shamed&&!this.recalls(T,'lost'+G))this.reply(M,'Minútu ešte mám.','I’ve got a minute.','warm','watch');
    if(beat('flowers2',6.45)){
     if(gran)this.reply(G,'Pivonky! Také som mala na svadbe.','Peonies! I had those at my wedding.','warm');
     else this.reply(W,'Tu sme! Počkáme.','We’re here! We’ll wait.','warm','wave');
    }
-   if(beat('wedding',7.83)&&gran)this.reply(F,'Naozaj? Tak to mám nápad.','Really? That gives me an idea.','warm');
+   if(beat('wedding',7.83)&&gran)this.react(F,'warm','rest',2,G);
   }else if(id===C){
    if(beat('full',2.52)){
     if(this.wary(T))this.say(T,'Má plné ruky. Zase mu nezavri.','His hands are full. Don’t shut him out too.','anxious','palm',3,'you');
     else this.say(T,'Kam ho asi tak dáme?!','Where’s he supposed to fit?!','annoyed','palm',3,'hall');
    }
    if(beat('squeeze',3.75)&&this.beats.has('full')&&!this.wary(T)){
-    if(this.aboard(F))this.reply(F,'Skús sa posunúť.','Try moving over.','annoyed','rest');
-    else this.reply(W,'Trochu sa posuň.','Move over a little.','annoyed');
+    this.react(this.aboard(F)?F:W,'annoyed','palm',2,T);
     this.react(T,'shocked','rest',2,'hall');
    }
-   if(beat('parcel',5.04))r.mentionedParcel=this.reply(C,'Je to posledný balík, sľubujem!','Last parcel, I promise!','anxious','rest','you');
-   if(beat('parcelRetort',6.25)&&r.mentionedParcel){
-    if(man)this.reply(M,'Dúfam, že aj posledný človek.','Last passenger too, I hope.','annoyed','watch');
-    else this.reply(T,'Aj posledný človek, dúfam.','Last passenger too, I hope.','annoyed');
-   }
-   if(beat('mindBag',7.48)&&gran)this.reply(G,this.flower>=0?'Pozor na kvet!':'Pozor na tašku!',this.flower>=0?'Mind my flower!':'Mind my bag!','anxious');
+   if(beat('parcel',5.04))this.react(C,'anxious','rest',2,'down');
+   if(beat('mindBag',7.48)&&gran)this.react(G,'anxious','rest',2,'down');
   }else if(id===K){
    if(!dad){
     if(beat('redCap',1.45))this.reply(W,'Ten v červenej šiltovke?','The man in the red cap?','curious');
@@ -1066,13 +1127,11 @@ class Ride {
     if(beat('catchUp',6.5))this.reply(W,'Poď, počkáme ho hore.','Come on. We’ll meet him upstairs.','warm','wave');
     return;
    }
-   if(beat('eli',2.45))this.reply(C,'Eli? Čo sa stalo?','Eli? What’s wrong?','anxious','reach');
+   if(beat('eli',2.45))this.react(C,'shocked','reach',2,K);
    if(beat('forgot',3.45))this.reply(K,'Ešte som ti nedala…','I didn’t get to give you—','anxious','wave');
-   if(beat('complaint',4.3)&&man&&!r.breaks)r.complaint=this.reply(M,'Ale veď ste vraveli…','But you just said—','annoyed','palm');
-   if(beat('hush',5.67))this.reply(T,r.complaint?'Psst! To je jeho dcéra.':'Uhnite. Niečo mu nesie.',r.complaint?'Shh! That’s his daughter.':'Move over. She’s bringing him something.','anxious','palm');
-   if(beat('careful',6.95))this.reply(gran?G:W,'Pomaly, zlatko, nespadni.','Careful, sweetheart. Don’t trip.','anxious');
-   if(beat('dadWaits',8.4))r.promised=this.reply(C,'Už nikam nejdem, Eli.','I’m not going anywhere, Eli.','warm','reach');
-   if(beat('moveOver',9.24)&&man)this.reply(M,'Sem, tu je miesto.','Here, there’s room.','warm','reach');
+   if(beat('hush',5.67))this.react(T,'anxious','palm',2,man?M:'hall');
+   if(beat('dadWaits',6.25))r.promised=this.reply(C,'Počkám ťa, Eli.','I’ll wait, Eli.','warm','reach');
+   if(beat('moveOver',9.24)&&man)this.react(M,'warm','reach',2,'hall');
   }
  }
 
@@ -1084,98 +1143,81 @@ class Ride {
      if(this.dadLeft)this.exchange(W,B,'Je s otcom. Zľakla sa týchto dverí.','She’s with her dad. These doors scared her.','sad','rest','sad','dadFoundEli');
      else this.exchange(W,B,'Hľadá ocka. Išiel po schodoch.','She’s looking for her dad. He took the stairs.','anxious');
     }
-    if(beat('responsibility',3.3))this.reply(T,'Zatváral si jej ich rovno pred nosom!','You kept shutting them right in her face!','annoyed','palm','you');
+    if(beat('responsibility',3.3))this.react(T,'annoyed','palm',2.4,'you');
     if(beat('watchYourStep',5.3))this.exchange(B,T,'A pustíte ma s tou tortou dnu?','Is it safe to bring the cake in?','anxious');
     if(beat('beGentle',7.05))this.exchange(has(F)?F:W,B,has(F)?'To je mamina torta. Pomôžem vám.':'Podajte mi ju. Opatrne.',has(F)?'That’s Mum’s cake. Let me help.':'Pass it to me. Easy does it.','anxious','reach');
-    if(beat('stayOpen',9.4))this.reply(T,'Teraz ich nechaj otvorené, prosím.','Please keep them open this time.','anxious','rest','you');
+    if(beat('stayOpen',9.4))this.react(T,'anxious','rest',2,'you');
     return;
    }
    if(r.breaks){
     if(beat('carefulBox',5.86)&&has(C))this.exchange(C,B,'Oprite si ju o balík!','Rest it on my parcel!','anxious','reach');
     if(beat('steadyCake',8.4)){
      const helper=has(F)?F:W;
-     if(this.exchange(helper,B,'Pomaly. Chytím podnos.','Slowly. I’ll take the tray.','anxious','reach'))this.remember(helper,'steadiedCake');
+     this.react(helper,'anxious','reach',2,B);
+     this.remember(helper,'steadiedCake');
     }
     return;
    }
-   if(beat('order',1.45)){
-    if(has(F))r.order=this.exchange(F,B,'S jahodami? Pre mamu?','Strawberries? For my mum?','shocked');
+   if(beat('order',1.95)){
+    if(has(F))r.order=this.exchange(F,B,'Tá je pre mamu?','Is that for Mum?','shocked');
     else r.order=this.exchange(W,B,'Koľko je tam sviečok?','How many candles is that?','curious');
    }
-   if(beat('eighty',3.36)){
-    if(r.order&&has(F))r.confirmed=this.exchange(B,F,'Osemdesiatka pre pani Annu?','An eightieth for Anna?','curious');
+   if(beat('eighty',4.15)){
+    if(r.order&&has(F))r.confirmed=this.exchange(B,F,'Pre pani Annu. Na osemdesiatku.','For Anna’s eightieth.','warm');
     else this.reply(B,'Osemdesiatka! A len dve sviečky.','Eighty! Just two candles, though.','laugh');
    }
-   if(beat('mum',4.47)&&has(F)&&r.confirmed)this.exchange(F,B,'Áno! Vraj nechce nič veľké…','Yes! She said nothing big…','laugh');
-   if(beat('size',5.45)){
-    if(has(K))this.exchange(K,B,'To je celá pre ňu?!','Is ALL of it for her?!','shocked');
-    else this.exchange(T,B,'A my sa tam ešte zmestíme?','Will there be room for us?','laugh');
-   }
+   if(beat('mum',5.1)&&has(F)&&r.confirmed)this.react(F,'laugh','rest',2,B);
+   if(beat('size',5.45))this.react(has(K)?K:T,'shocked','rest',2,B);
    if(beat('slice',6.99)){
     if(has(K)&&has(F))r.slice=this.exchange(F,K,'Jeden kúsok ti odložím.','I’ll save you a slice.','warm','rest','laugh');
     else if(has(C))this.exchange(C,B,'Dajte ju na balík. Držím ho.','Set it on the box. I’ve got it.','warm');
-    else if(!has(K))this.exchange(B,T,'Keď zatiahneš brucho.','If you breathe in.','laugh');
+    else if(!has(K))this.react(T,'laugh','rest',2,B);
     else this.exchange(B,K,'Podelí sa aj s tebou.','She’ll share it with you.','laugh');
    }
-   if(beat('mindCake',7.92)&&has(C)&&r.slice)this.exchange(C,K,'A čo povieš?','What do you say?','warm');
-   if(beat('thanks',8.69)&&r.slice)this.exchange(K,F,'Ďakujem!','Thank you!','laugh');
+   if(beat('thanks',8.69)&&r.slice)this.react(K,'laugh','wave',2,F);
   }else if(r.id===J){
-   if(beat('afterFamily',.62)&&this.recalls(W,'familyLeft')&&has(M))this.reply(W,'Prosím vás, už nikoho nestrašte.','Please don’t scare anyone else.','anxious','rest','you');
-   if(beat('interviewTime',1.25)){
+   if(beat('afterFamily',.62)&&this.recalls(W,'familyLeft')&&has(M))this.react(W,'anxious','palm',2,'you');
+   if(beat('interviewTime',1.65)){
     if(has(M))this.exchange(M,J,'Na ôsmom? O druhej?!','Eighth floor? Two o’clock?!','shocked','watch');
     else this.exchange(W,J,'Hľadáte toho pána v obleku?','Are you looking for the man in the suit?','anxious');
    }
-   if(beat('boss',3.2))this.exchange(J,has(M)?M:W,has(M)?'Áno. Vediem ho.':'Ten s aktovkou? Kde je?',has(M)?'Yes. I’m conducting it.':'The one with the briefcase? Where is he?','curious');
-   if(beat('stairsAnswer',4.7)&&!has(M)&&this.exchange(T,J,'Šiel po schodoch. Kvôli tým dverám.','He took the stairs. Because of these doors.','sad')){
-    this.remember(J,'stairs');
-   }
-   if(beat('vouch',4.55)&&has(M)){
-    if(has(G)&&this.redeemed)this.exchange(G,J,'Tento pán mi niesol tašku.','This gentleman carried my bag.','warm');
-    else if(has(G)&&this.angry)this.exchange(T,M,'Povieme jej, čo si kričal?','Should we tell her what you yelled?','annoyed');
-    else this.exchange(W,M,'Vidíte? Aj ona mešká.','See? She’s late too.','warm');
-   }
+   if(beat('boss',4.05))this.exchange(J,has(M)?M:W,has(M)?'Áno. Vediem ho.':'Ten s aktovkou? Kde je?',has(M)?'Yes. I’m conducting it.':'With the briefcase? Where is he?','curious','rest','curious',()=>{r.askedWhere=!has(M)});
+   if(beat('stairsAnswer',6.45)&&!has(M)&&!r.breaks)
+    this.exchange(T,J,'Šiel po schodoch. Kvôli tým dverám.','He took the stairs. Because of these doors.','sad','rest','curious',()=>this.remember(J,'stairs'));
+   if(beat('vouch',4.55)&&has(M))this.react(has(G)?G:W,this.redeemed?'warm':'curious','rest',2,M);
    if(beat('confess',6.04)&&has(M)){
-    if(this.angry&&has(G))r.honest=this.exchange(M,J,'Najprv som jej chcel zavrieť.','I wanted to shut her out at first.','sad','rest','shocked');
+    if(this.angry&&has(G))r.honest=this.exchange(M,J,'Najprv som chcel tej pani zavrieť.','I nearly shut that lady out.','sad','rest','shocked');
     else this.exchange(M,J,'Ja som ten, čo na vás čaká.','I’m the one waiting for you.','anxious');
    }
    if(beat('forgive',7.7)){
-    if(has(M)&&r.honest)this.exchange(G,M,this.redeemed?'Ale potom ste mi pomohli.':'To ma teda zamrzelo.',this.redeemed?'But then you helped me.':'That did hurt, you know.',this.redeemed?'warm':'sad');
-    else if(!has(M)&&this.recalls(J,'stairs'))this.exchange(J,T,'Tak to by som mala pridať.','I’d better hurry, then.','shocked');
-    else if(has(B))this.exchange(B,J,'Poďte. Tortu už držím.','Come on. I’ve got the cake.','warm');
+    if(has(M)&&r.honest)this.react(G,this.redeemed?'warm':'sad','rest',2,M);
+    else if(!has(M)&&this.recalls(J,'stairs'))this.react(J,'shocked','rest',2,'hall');
+    else if(has(B))this.react(B,'warm','rest',2,J);
    }
   }else{
    if(beat('band',1.55)){
     if(has(B)&&this.berryLost)this.exchange(B,A,'Pozor na ten fľak pri dverách!','Watch that slippery patch by the doors!','anxious');
     else if(has(F)&&!has(B))r.bakerQuestion=this.exchange(F,A,'Videli ste na schodoch cukrárku?','Did you see the baker on the stairs?','anxious');
-    else if(has(F))this.exchange(F,A,'Vy máte hrať až hore!','You’re supposed to play upstairs!','shocked');
-    else this.exchange(T,A,'Ešte aj s harmonikou?!','An accordion too?!','shocked');
+    else this.react(has(F)?F:T,'shocked','rest',2,A);
    }
-   if(beat('request',3.1)){
+   if(beat('request',r.bakerQuestion?3.4:3.1)){
     if(r.bakerQuestion){
-     if(this.exchange(A,F,'Áno. Hore jej pomôžem.','Yes. I’ll help her upstairs.','warm'))this.begin('promises','helpBaker',A,F);
+     this.exchange(A,F,'Áno. Hore jej pomôžem.','Yes. I’ll help her upstairs.','warm','rest','curious',()=>this.begin('promises','helpBaker',A,F));
     }
-    else if(has(G))r.asked=this.exchange(G,A,'Viete aj valčík?','Do you know a waltz?','anxious');
+    else if(has(G))this.exchange(G,A,'Viete aj valčík?','Do you know a waltz?','anxious');
    }
-   if(beat('taste',4.5)&&!this.recalls(A,'frightened')&&this.people[A].memory.closedReopens<2){
+   if(beat('taste',4.7)&&!this.recalls(A,'frightened')&&this.people[A].memory.closedReopens<2){
     r.preview=this.t;
-    if(has(G))this.exchange(A,G,r.asked?'Náhodou nie tento?':'Čo tak valčík?',r.asked?'This one, by any chance?':'How about a waltz?','warm');
+    if(has(G))this.react(A,'warm','rest',2,G);
     else this.exchange(A,T,'Len pár tónov. Počúvaj.','Just a few notes. Listen.','warm');
    }
-   if(beat('recognise',6.15)&&r.preview!=null){
+   if(beat('recognise',6.3)&&r.preview!=null){
     if(has(G))r.request=this.exchange(G,A,'Ten sme tancovali na svadbe…','We danced to this at our wedding…','sad');
     else if(has(K))this.exchange(K,A,'Ešte raz!','Again!','laugh');
     else this.exchange(T,A,'Počkať, túto poznám.','Wait, I know this one.','curious');
    }
-   if(beat('silence',7.6)){
-    if(has(G)&&has(F)&&r.request&&this.beats.has('flowers2'))this.exchange(F,G,'Preto ste spomínali tie pivonky?','Is that why you mentioned the peonies?','warm');
-    else if(has(B))this.exchange(B,A,'Opatrne s tým lakťom!','Watch that elbow!','anxious');
-   }
-   if(beat('standUp',8.13)&&r.preview!=null){
-    if(has(M)&&has(J))r.askedToFinish=this.exchange(M,J,'Necháme ho dohrať, prosím?','Could we let him finish, please?','anxious');
-    else if(has(J)&&!has(M))this.exchange(J,A,'Len krátku, čakajú na mňa.','Just a short one. Someone’s waiting.','anxious');
-    else this.exchange(T,A,'Tentoraz vás chcem počuť.','This time I want to listen.','warm');
-   }
-   if(beat('decision',9.34)&&r.askedToFinish&&has(J)&&has(M))this.say(J,'To je dobrá odpoveď.','That’s a good answer.','warm','rest',2.6,M);
+   if(beat('silence',7.6)&&r.request&&has(F))this.react(F,'warm','rest',2,G);
+   if(beat('standUp',8.13)&&r.preview!=null)this.react(has(M)?M:T,'warm','rest',2,A);
   }
  }
  // A player can make the musician stop trusting the doors. A request from
@@ -1193,7 +1235,7 @@ class Ride {
    this.say(G,wedding?'Len ten náš svadobný. Prosím.':'Muž mi hrával valčík. Zahráte mi ho?',
     wedding?'Just our wedding waltz. Please.':'My husband used to play me a waltz. Would you?', 'anxious','rest',3,A);
    const gran=this.people[G];
-   this.requestAt=(gran.followUp||gran.speech).readBy;
+   this.requestAt=(gran.followUp||gran.speech).until;
    this.remember(A,'askedByGran');
   }
   if(!this.recalls(A,'askedByGran'))return false;
@@ -1215,7 +1257,7 @@ class Ride {
   const has=i=>this.aboard(i);
   const event=(id,key,after)=>{
    // Keep the post-performance exchanges in sync even after a late start.
-   const age=id===A&&after>=12&&this.music?.done?this.t-this.music.finishedAt+10.6:this.t-this.people[id].joined;
+   const age=id===A&&after>=11&&this.music?.done?this.t-this.music.finishedAt+10.6:this.t-this.people[id].joined;
    return has(id)&&this.once(key,age>=after&&age<after+.9);
   };
   if(this.reopens<2){
@@ -1238,22 +1280,19 @@ class Ride {
     else this.exchange(B,T,'Až po oslávenkyni!','Birthday girl first!','laugh');
    }
    if(event(J,'firstQuestion',1.3)){
-    if(has(M))this.exchange(M,J,'Áno. Prepáčte, že meškám.','Yes. I’m sorry I’m late.','anxious');
+    if(has(M))this.react(M,'anxious','rest',2,J);
     else if(this.recalls(J,'stairs'))this.exchange(T,J,'Ešte ho môžeme predbehnúť.','We might still beat him there.','warm');
-    else if(this.exchange(T,J,'Ten s aktovkou? Šiel pešo.','The one with the briefcase? He took the stairs.','sad'))this.remember(J,'stairs');
+    else this.say(T,'Ten s aktovkou? Šiel pešo.','The one with the briefcase? He took the stairs.','sad','rest',3,J,()=>this.remember(J,'stairs'));
    }
-   if(event(J,'witness',2.45)&&this.redeemed&&has(G)&&has(M)&&!this.honest)
-    this.exchange(W,J,'Až sem jej niesol tašku.','He carried her bag all the way in.','warm');
-   if(event(J,'interview',2.83)){
-    this.interview=!has(M)?'stairs':this.redeemed&&has(G)?'bag':this.honest?'honest':'question';
+   if(this.interview!=='bag'&&event(J,'interview',3.55)){
+    this.interview=!has(M)?'stairs':this.honest?'honest':'question';
     if(has(M)){
-     if(this.interview==='bag')this.exchange(J,M,'Kto vás poprosil o tú tašku?','Who asked you to carry that bag?','curious');
-     else if(this.interview==='honest')this.exchange(J,M,'A čo by ste spravili teraz?','And what would you do now?','curious');
+     if(this.interview==='honest')this.exchange(J,M,'A čo by ste spravili teraz?','And what would you do now?','curious');
      else this.exchange(J,M,'Prvá otázka. Na koho ešte čakáme?','First question. Who are we waiting for?','curious');
     }else if(this.recalls(J,'stairs'))this.exchange(J,T,'Dnes sa za meškanie ospravedlním ja.','Today I’m the one who’ll have to apologise.','sad');
     else this.exchange(J,W,'Dúfam, že ešte čaká.','I hope he’s still waiting.','anxious');
    }
-   if(event(J,'interviewAnswer',4.25)&&has(M)){
+   if(event(J,'interviewAnswer',this.interview==='bag'?1.9:5.25)&&has(M)){
     if(this.interview==='bag')this.exchange(G,J,'Nikto. Sám sa ponúkol.','Nobody. He offered.','warm');
     else this.exchange(M,J,'Najprv sa pozriem, kto dobieha.','First I’d look to see who’s coming.','warm');
    }
@@ -1269,14 +1308,14 @@ class Ride {
    else this.reply(W,'Takto sa hore nedostaneme.','We’re never getting upstairs like this.','annoyed','rest','you');
   }
   if(this.music?.done&&!this.music.spoiled&&this.reopens<2&&this.speed>=0){
-   if(event(A,'applause',12.15))this.ask(T,A,'record','Môžem si to nahrať?','Can I record that?','laugh');
+   if(event(A,'applause',11.45))this.ask(T,A,'record','Môžem si to nahrať?','Can I record that?','laugh');
    const recording=this.pending(T,'questions','record');
    if(recording&&this.t-recording.started>=1.5)this.answer(T,'record','Len ak budeš aj tancovať.','Only if you dance too.','laugh');
    if(!recording&&event(A,'oneMoreThing',15.18)){
     if(has(J)&&has(M)){
      if(this.ask(W,J,'job','A vezmete ho?','So, will you hire him?','curious','rest','shocked'))this.react(M,'anxious','rest',2,W);
     }else if(has(K)&&has(C)){
-     this.ask(K,C,'daylight','Oci, ešte je vonku svetlo?','Dad, is it still light outside?','anxious','rest','sad');
+     this.ask(K,C,'daylight','Oci, je ešte svetlo?','Dad, is it still light?','anxious','rest','sad');
     }else if(has(F)&&has(B)){
      this.ask(F,B,'slices','Vyjde kúsok pre každého?','Enough for everybody?','laugh');
     }
@@ -1284,15 +1323,15 @@ class Ride {
    const question=this.pending(W,'questions','job')||this.pending(K,'questions','daylight')||this.pending(F,'questions','slices');
    if(question&&this.t-question.started>=1.47){
     if(this.pending(W,'questions','job')&&has(M)){
-     if(this.exchange(J,M,...this.jobReply(),'warm','rest','shocked'))this.recordOffer();
-    }else if(this.answer(K,'daylight','Ešte áno. Už poďme domov.','It is. Let’s go home now.','warm','reach')){
-     this.remember(C,'answeredEli');
-    }else this.answer(F,'slices','Ak budete krájať natenko…','If you cut very thin slices…','laugh');
+     this.exchange(J,M,...this.jobReply(),'warm','rest','shocked',()=>this.recordOffer());
+    }else if(this.pending(K,'questions','daylight'))this.answer(K,'daylight','Ešte áno. Už poďme domov.','It is. Let’s go home now.','warm','reach');
+    else this.answer(F,'slices','Ak budete krájať natenko…','If you cut very thin slices…','laugh');
    }
-   if(event(A,'answerOffer',18.14)){
+   if(event(A,'answerOffer',18.76)){
     if(this.offer==='hired'){
-     if(this.exchange(M,J,'Prídem o trištvrte. Pre istotu.','I’ll be there at 7:45. Just in case.','laugh','rest','laugh'))
+     this.exchange(M,J,'Prídem o trištvrte. Pre istotu.','I’ll be there at 7:45. Just in case.','laugh','rest','laugh',()=>{
       for(const id of [M,J])this.remember(id,'acceptedJob');
+     });
     }
     else if(this.offer==='private')this.exchange(M,W,'Aj tak vám ďakujem.','Thanks for trying.','warm');
     else if(this.recalls(C,'answeredEli')&&has(K)&&this.exchange(W,C,'Číslo bytu? Balík vezmem ja.','Which flat? I’ll take the parcel.','warm','reach')){
@@ -1315,8 +1354,8 @@ class Ride {
   if(!m.paused&&this.speed<0&&this.door<.87){
    m.paused=true;m.stops++;
    if(m.stops===1){
-    this.say(A,'Mám prestať?','Should I stop?','anxious');
-    this.reply(has(G)?G:T,'Nie, ešte kúsok…','No, just a little longer…','sad');
+    this.reply(A,'Mám prestať?','Should I stop?','anxious','rest','you');
+    this.react(has(G)?G:T,'sad','reach',2,A);
    }else{
     m.interruptedAt=this.t;
     for(const p of this.waiting())this.remember(p.id,'cutShort',p.id===G||p.id===A?-3:-1);
@@ -1332,8 +1371,8 @@ class Ride {
   m.time+=dt;
   if(this.once('dance',m.time>1.8)){
    if(m.declined)this.say(M,'Smiem prosiť?','May I have this dance?','anxious','reach',2,G);
-   else if(has(G)&&has(M))this.exchange(M,G,'Smiem prosiť?','May I have this dance?','warm','reach','shocked');
-   else if(has(C)&&has(K))this.exchange(K,C,'Oci, tancuj so mnou!','Dad, dance with me!','laugh','reach');
+   else if(has(G)&&has(M))m.invited=this.exchange(M,G,'Smiem prosiť?','May I have this dance?','warm','reach','shocked');
+   else if(has(C)&&has(K))m.invited=this.exchange(K,C,'Oci, tancuj so mnou!','Dad, dance with me!','laugh','reach');
    else if(has(B))this.exchange(B,A,'Aj torta tancuje!','Even the cake’s dancing!','laugh');
   }
   if(this.once('oneStep',m.time>3.32)){
@@ -1341,15 +1380,13 @@ class Ride {
     this.remember(G,'declinedDance');
     this.say(G,'Nie. Ešte mám v ušiach ten krik.','No. I can still hear you shouting.','sad','rest',4,M);
     this.react(M,'sad','rest',4,'down');
-   }else if(has(G)&&has(M))this.exchange(G,M,'Jeden krok ešte zvládnem.','I can still manage one step.','laugh','reach');
-   else if(has(K)&&has(C))this.exchange(C,K,'Tu? Tak dobre!','In here? All right!','laugh','reach');
+   }else if(m.invited&&has(G)&&has(M))this.exchange(G,M,'Jeden krok ešte zvládnem.','I can still manage one step.','laugh','reach');
+   else if(m.invited&&has(K)&&has(C))this.exchange(C,K,'Tu? Tak dobre!','In here? All right!','laugh','reach');
   }
   if(this.once('count',m.time>5.33)){
    if(m.declined){
-    this.say(M,'Prepáčte. Nemal som na vás kričať.','I’m sorry. I shouldn’t have shouted at you.','sad','rest',4,G);
-    this.remember(G,'heardApology');
-   }else if(has(K))this.exchange(K,A,'Raz, dva, tri!','One, two, three!','laugh');
-   else this.exchange(T,A,'Raz, dva, tri…','One, two, three…','warm');
+    this.say(M,'Prepáčte. Nemal som na vás kričať.','I’m sorry. I shouldn’t have shouted at you.','sad','rest',4,G,()=>this.remember(G,'heardApology'));
+   }else this.react(has(K)?K:T,'laugh','wave',2,A);
   }
   if(m.time>DANCE_DURATION){
    m.done=true;m.finishedAt=this.t;
@@ -1361,9 +1398,9 @@ class Ride {
    if(m.declined){
     this.say(G,'Ďakujem. Stačilo mi počúvať.','Thank you. I just wanted to listen.','warm','rest',4,M);
     this.react(M,'sad','rest',3,'down');
-   }else if(has(G))this.say(G,'Tak dávno som netancovala.','I haven’t danced in so long.','warm','rest',4,'hall');
-   else this.say(A,'Ďakujem, že ste počkali.','Thanks for staying to listen.','warm');
-   if(!m.declined)this.reply(has(F)?F:T,'Ešte jednu!','One more!','laugh','wave');
+   }else if(has(G))this.react(G,'warm','rest',4,A);
+   else this.react(A,'warm','rest',3,'hall');
+   if(!m.declined)this.react(has(F)?F:T,'laugh','wave',2,A);
   }
  }
 
@@ -1380,13 +1417,14 @@ class Ride {
    else this.say(hurt,'To už je koniec?','Is that it?','sad','rest',4,A);
    const p=this.people[hurt];m.pleaAt=(p.followUp||p.speech).at;
    this.react(defender,'shocked','rest',2,hurt);
-   m.defence=defender===M&&m.declined?[M,'Nechajte jej aspoň tú pesničku.','At least let her hear the song.','annoyed','rest',3,'you']:
-    defender===M?[M,'Aj ja sa ponáhľam. Ale tých pár krokov si zaslúžila.','Even I could spare her one more dance.','angry','palm',4,'you']:
+   const defence=defender===M&&m.declined?[M,'Nechajte jej aspoň tú pesničku.','At least let her hear the song.','annoyed','rest',3,'you']:
+    defender===M?[M,'Tých pár krokov si zaslúžila!','She deserved one more dance!','angry','palm',4,'you']:
     defender===C?[C,'Videli ste, akú mala radosť?','Did you see how happy she was?','annoyed','reach',3,'you']:
     [W,'Veď stačilo nechať ho dohrať.','You could have let him finish.','annoyed','palm',3,'you'];
+   // Both are inside. Reserve the reply even if the lift doors are about to shut.
+   this.say(...defence);
   }
-  if(this.once('defence',this.t>=m.pleaAt+1.48&&(this.speed>=0||this.door>.44)))this.say(...m.defence);
-  if(this.once('upstairsSong',this.beats.has('defence')&&this.t>=m.pleaAt+4.2&&this.speed>=0&&this.door>.8)){
+  if(this.once('upstairsSong',this.t>=m.pleaAt+3.2&&this.speed>=0&&this.door>.8)){
    this.say(A,'Hore vám ju zahrám celú. Sľubujem.','I’ll play it all the way through upstairs. I promise.','warm','rest',3,hurt);
    this.react(hurt,'warm','rest',2.8,A);
   }
@@ -1422,11 +1460,11 @@ class Ride {
    }
    if(has(T)){
     if(this.music?.paused||this.music?.stops>=2)this.react(T,'sad','rest',3,A);
-    else if(this.runner?.id===B&&this.runner.retreat===null)this.say(T,'Chceš mať tú tortu na zemi?','Want that cake on the floor?','angry','palm');
-    else if(this.runner?.id===J&&has(M))this.say(T,'A máš po pohovore.','There goes your interview.','sad','rest',3,M);
-    else if(this.runner?.id===A&&has(G))this.say(T,'Veď si len chcela vypočuť pesničku.','She just wanted to hear a song.','annoyed','palm');
-    else if(this.runner?.id===K&&this.runner.retreat===null)this.say(T,'Nechaj to tak! Veď sa bojí!','Leave it alone! She’s scared!','angry','palm');
-    else if(this.runner?.id===C&&this.runner.retreat===null)this.say(T,'Tak ho pusť dnu alebo choďme!','Let him in or let’s go!','annoyed','palm');
+    else if(this.runner?.id===B&&this.runner.retreat===null)this.reply(T,'Chceš mať tú tortu na zemi?','Want that cake on the floor?','angry','palm','you');
+    else if(this.runner?.id===J&&has(M))this.reply(T,'A máš po pohovore.','There goes your interview.','sad','rest',M);
+    else if(this.runner?.id===A&&has(G))this.reply(T,'Veď si len chcela vypočuť pesničku.','She just wanted to hear a song.','annoyed','palm','you');
+    else if(this.runner?.id===K&&this.runner.retreat===null)this.reply(T,'Nechaj to tak! Veď sa bojí!','Leave it alone! She’s scared!','angry','palm','you');
+    else if(this.runner?.id===C&&this.runner.retreat===null)this.reply(T,'Tak ho pusť dnu alebo choďme!','Let him in or let’s go!','annoyed','palm','you');
     else if(this.nearMisses>=2)this.say(T,'Vždy počkáš, kým sa skoro zavrú.','You wait till they’re almost shut. Every time.','annoyed','palm',3.6);
     else this.say(T,'Prečo ich stále otváraš?','Why do you keep opening them?','annoyed','palm',3.6);
    }else this.say(waiting[0].id,'Ten výťah funguje. To robíte vy!','It’s not broken. It’s you!','annoyed','rest',3.5);
@@ -1439,6 +1477,7 @@ class Ride {
  }
  beginWalkout(){
   const waiting=this.waiting();
+  this.dropUnsaidReactions();
   this.walkout={next:this.t+OPEN_DELAY};
   this.held=false;this.next=null;this.speed=0;
   if(this.runner&&this.runner.retreat===null){
@@ -1491,11 +1530,11 @@ class Ride {
    this.recalls(G,'receivedFlower')?'Yes. And thank you for the flower.':'Yes. Slowly, please.','warm','reach',3,F);
   this.leaveTogether(F,G,protest);
  }
- leave(p){
+ leave(p,at=this.t){
   if((p.id===C||p.id===K)&&p.leavesWith==null)this.settle(K,'actions','holdHands','separated');
   for(const q of p.memory.questions.values())if(q.state==='open')this.settle(p.id,'questions',q.key,'left');
   if(p.id===M&&this.bagOwner===M&&this.aboard(G))this.passItem('bag',G,.88);
-  p.exit=this.t;this.depart++;this.safe=max(this.safe,this.t+2.35);
+  p.exit=at;this.depart++;this.safe=max(this.safe,at+2.35);
  }
  headingToStairs(id){
   if(id===A&&this.pending(A,'promises','helpBaker')){
@@ -1568,13 +1607,13 @@ class Ride {
   if(this.aboard(F)&&this.aboard(G)&&this.reopens<2){
    const elapsed=this.t-f.joined,guarded=this.recalls(F,'teased');
    if(guarded&&!this.recalls(F,'reassuredByGran')&&elapsed>1.25&&elapsed<3){
-    if(this.reply(G,'Sú krásne. Ani lupienok nechýba.','They’re lovely. Not a petal missing.','warm','rest',F)){
+    if(this.reply(G,'Ani lupienok nechýba.','Not a petal missing.','warm','rest',F)){
      this.remember(F,'reassuredByGran');
-     this.giftAt=max(this.t+2.35,f.speech?.readBy||0);
+     this.giftAt=max(this.t+2.35,f.speech?.until||0);
     }
    }
-   const ready=guarded?this.giftAt:f.joined+2.46;
-   if(this.once('gift',ready!=null&&this.t>ready&&this.t<ready+1.1)){
+   const ready=this.giftAt;
+   if(this.once('gift',ready!=null&&this.t>=ready&&this.t<ready+1.1)){
     this.flower=this.t;
     if(guarded)this.say(F,'Tak jedna bude vaša.','Then this one’s for you.','calm','reach',3.3,G);
     else this.say(F,'A táto je pre vás.','And this one is for you.','warm','reach',3.3,'hall');
@@ -1582,7 +1621,7 @@ class Ride {
     this.react(T,'warm','rest',3.3,'hall');this.react(M,'warm','rest',3.3,'hall');
    }
    if(this.once('gift2',this.flower>=0&&this.t-this.flower>1.3)){
-    this.reply(G,'Pre mňa? Po toľkých rokoch…','For me? It’s been years!','warm');
+    this.react(G,'warm','rest',3,F);
     this.people[G].mood='warm';this.react(W,'warm','rest',4,'hall');
     // The handover itself, including the memory, is handled by updateItems.
     if(guarded){
@@ -1599,7 +1638,7 @@ class Ride {
     this.remember(C,'comfortedEli');this.remember(K,'heldByDad');
    });
    const dad=this.people[C];
-   this.pictureAt=(dad.followUp||dad.speech).readBy+.12;
+   this.pictureAt=(dad.followUp||dad.speech).until+.12;
    this.next.at=this.pictureAt+3.4;
    this.react(K,'warm','reach',3,C);
   }
@@ -1631,7 +1670,8 @@ class Ride {
  endOfQueue(){
   const support=this.pending(F,'questions','support');
   if(support){
-   if(this.t-support.started>=1.25)this.supportAnna();
+   if(this.t-support.started>=SPEECH_GAP&&this.speechSlot(G)<=this.t)this.supportAnna();
+   else this.safe=max(this.safe,this.t+.2);
    return;
   }
   // A real handover takes time. The doorway stays clear until both are out.
@@ -1678,7 +1718,7 @@ class Ride {
    const p=this.people[id];
    if(id===F&&this.aboard(G)){
     if(this.ask(F,G,'support','Pôjdeme spolu? Oprite sa o mňa.','Come with me? Lean on my arm.','warm','reach')){
-     this.safe=max(this.safe,this.t+1.4);
+     this.safe=max(this.safe,this.t+SPEECH_GAP+.2);
     }
     return;
    }
@@ -1699,7 +1739,10 @@ class Ride {
     }
     else this.say(M,this.aboard(J)?'Dokončíme pohovor na schodoch?':'Tak to už nestihnem.',this.aboard(J)?'Can we finish the interview on the stairs?':'I’ll never make it now.','annoyed','watch');
    }
-   if(id===J)this.say(J,this.people[M].exit!==null?'Výborne. Ukážte mi cestu.':'Idem hľadať pána Kováča.',this.people[M].exit!==null?'Excellent. Lead the way.':'I’ll go look for Mr Kováč.','warm','wave',3,'hall');
+   if(id===J){
+    if(p.speech||p.followUp)this.react(J,'warm','wave',2,'hall');
+    else this.say(J,this.people[M].exit!==null?'Ukážte mi cestu.':'Idem hľadať pána Kováča.',this.people[M].exit!==null?'Lead the way.':'I’ll go look for Mr Kováč.','warm','wave',3,'hall');
+   }
    if(id===B)this.say(B,'Už sa mi topí krém!','The icing’s melting!','anxious');
    if(id===A)this.say(A,'Na schodoch sa aspoň pohneme.','At least we’ll move on the stairs.','annoyed');
    if(id===T)this.say(T,'Fajn. Dnes dám tie schody.','Fine. Stairs it is.','annoyed');
@@ -1796,8 +1839,7 @@ class Ride {
    return end(T,'Ako sa tá pesnička volá?','What’s that tune called?','warm','Valčík','Waltz','Do rytmu sa kýval celý výťah.','The whole lift was swaying in time.');
   }
   if(m?.stops>=2){
-   const reply=m.defence&&!this.beats.has('defence')?m.defence:
-    [T,'Počujete? Hrá si len pre seba.','Hear that? He’s playing just for himself.','sad','rest',3,A];
+   const reply=[T,'Počujete? Hrá si len pre seba.','Hear that? He’s playing just for himself.','sad','rest',3,A];
    return this.finish(reply,['Ticho na želanie','Silence on request','Tanec sa skončil na prízemí. Cestou hore už hral len tíško.','The dance ended in the lobby. He played softly the rest of the way.']);
   }
   if(m)return end(has(G)?G:T,'On hrá ďalej…','He’s still playing…','curious','Nedokončený takt','Cut short','Keď sa výťah pohol, valčík sa vrátil.','The waltz returned as the lift started moving.');
@@ -1894,7 +1936,7 @@ class Ride {
    if(this.flower<0)this.flower=this.t+.22;
    a=[F,'Páčia sa vám? Jedna je vaša.','Do you like them? One’s for you.','warm','reach',2.8,'hall'];
    if(this.beats.has('gift'))a=[G,'Takú som nedostala už roky.','It’s been years since I got one.','warm','rest',3,'hall'];
-   if(this.beats.has('gift2'))a=this.shamed?
+   if(this.recalls(G,'receivedFlower'))a=this.shamed?
     (has(M)?[M,'A ja som chcel zavrieť…','And I wanted to close the doors…','sad','rest',3,'down']:
      [T,'A ja som vás chcel nechať čakať…','And I wanted to leave you waiting…','sad','rest',3,'down']):
     [W,'Tá vám pristane.','It suits you.','warm','rest',3,'hall'];
@@ -2130,7 +2172,7 @@ class Ride {
  planLanding(){
   const r=this.trip,has=id=>this.aboard(id);
   const two=(guest,partner,helper)=>[guest,has(partner)?partner:null,helper];
-  // The main exchange chooses who needs the button, not who gets off.
+  // The ride's story chooses who walks out first. Keep companions together.
   let group;
   if(r.topic==='waitDad'||r.topic==='findDad'){
    this.begin('promises','escortEli',W,K);
@@ -2167,8 +2209,6 @@ class Ride {
   r.guest=guest;r.partner=partner;
   const meetBaker=has(A)&&this.pending(A,'promises','helpBaker');
   r.helper=[preferred,W,T,M,J,F,G,C].find(id=>id!=null&&has(id)&&id!==guest&&id!==partner);
-  // A guardian may hold the doors first, then step out alongside the child.
-  if(r.helper==null&&guest===K)r.helper=partner;
   r.makingAmends=guest===G&&(r.helper===T&&this.recalls(T,'rushedGran')||
    r.helper===M&&this.recalls(G,'rushedByMan'));
 
@@ -2204,116 +2244,58 @@ class Ride {
   r.lines=this.rideDialogue();
   this.planLanding();
  }
- canHelp(){
-  return this.mode==='coda'&&this.trip?.floor>=7&&!this.trip.resolved;
- }
- holdExit(){
-  const r=this.trip;
-  if(r.resolved||r.helped)return;
-  r.helped=true;r.late=r.closing;
-  if(r.late)this.sound('reverse');
- }
- beforeExit(){
-  const r=this.trip,{guest,partner,helper}=r;
-  // No unseen operator: show the approaching hand before reversing the doors.
-  if(helper!=null){
-   this.react(helper,this.wary(helper)?'annoyed':'anxious','palm',2,guest);
-  }else{
-   r.sensor=true;
-   this.react(guest,'shocked','palm',2,'hall');
-  }
-  if(partner!=null&&partner!==helper)this.react(partner,'anxious','reach',2,guest);
- }
  exitResponse(){
+  // Doors open on their own. Respond to what happened downstairs while walking out.
   const r=this.trip,{guest,helper,partner,topic}=r;
-  const wary=this.wary(guest),child=guest===K,heart=guest===B&&this.recalls(K,'fixedCake')&&this.aboard(K);
-  if(r.helped){
-   this.remember(guest,'heldUpstairs',1);
-   if(r.late)this.remember(guest,'lateSave');
-   if(r.late){
-    const words=child?['Už som sa zľakla!','You scared me!']:
-     guest===B?['Uf! Ešte kúsok a spadne.','Whew! I nearly dropped it.']:
-     guest===G?['Takmer som sa otočila.','I nearly turned back.']:
-     guest===W&&this.parcelOwner===W?['Uf! Balík je celý.','Phew! The parcel’s safe.']:
-     wary?['Zasa? To bolo o chlp.','Again? I almost trusted you.']:
-     ['Uf! To bolo tesné.','Phew! That was close.'];
-    this.say(guest,...words,wary?'annoyed':'shocked','palm',2.4,'you');
-   }else{
-    const words=child?(this.recalls(K,'heldByDad')||this.recalls(K,'dadOutside')?
-     ['Môžeme ísť spolu?','Can we go together?']:['Počkali ste aj na mňa!','You waited for me too!']):
-     guest===B&&wary?['Tentoraz sa ani nepohla.','It didn’t even wobble this time.']:
-     guest===G&&this.recalls(G,'receivedFlower')?['Tentoraz mám čas aj na kvety.','This time I can stop and smell the flowers.']:
-     guest===W&&this.parcelOwner===W?['Vďaka. Mám plné ruky.','Thanks. My hands are full.']:
-     guest===J&&this.recalls(J,'monday')?['Ďakujem. Už sa neponáhľame.','Thank you. We’re in no hurry now.']:
-     wary?['Teraz ste mi ich podržali.','You held them for me this time.']:
-     ['Ďakujem, že ste počkali.','Thanks for waiting.'];
-    this.say(guest,...words,wary?'curious':'warm',child?'reach':'wave',3,'you');
-   }
-   if(r.makingAmends){
-    this.remember(helper,'offeredUpstairs');
-    this.say(helper,helper===T?'Už som išiel.':'Už som chcel pomôcť.',
-     helper===T?'I was just about to.':'I was ready to help.','warm','reach',2.7,guest);
-   }
-  }else if(helper!=null){
-   this.remember(helper,'tookOver');
-   const words=r.makingAmends?(helper===T?['Pani, ja počkám.','I’ll wait for you, ma’am.']:
-    ['Máte čas. Podržím ich.','Take your time. I’ve got the doors.']):
-    topic==='return'&&helper===C?['Ďakujem. Vraciam sa po Eli.','Thank you. I’m going back for Eli.']:
-    child&&helper===partner?['Spolu. Tak sme sa dohodli.','Together. That’s what we said.']:
-    guest===B?['Pomaly s tou tortou. Držím!','Easy with the cake. I’ve got the doors!']:
-    [guest===T||child?'Len choď. Podržím ich ja.':'Len choďte. Podržím ich ja.','Go ahead. I’ll hold them.'];
-   this.say(helper,...words,r.makingAmends?'warm':this.wary(helper)?'annoyed':'warm','palm',4,guest);
-   this.react(guest,'warm',child?'reach':'wave',3,helper);
-   if(r.makingAmends){
-    this.remember(guest,'wasGivenTime');
-    this.say(G,topic==='apology'?'Takto mi to stačí.':'Tentoraz sa nemusím ponáhľať.',
-     topic==='apology'?'That’s all I needed.':'No need to hurry this time.','warm','rest',3,helper);
-   }
-  }else{
-   this.remember(guest,'stoppedDoor');
-   this.say(guest,'Ešte som tu!','I’m still here!','shocked','palm',2.6,'hall');
+  if(helper!=null){
+   this.remember(helper,'madeRoom');
+   this.react(helper,'warm',r.makingAmends||!this.taps?'palm':'rest',3.3,guest);
+   this.react(guest,'warm',guest===K?'reach':'wave',2.4,helper);
   }
-  if(child&&partner!=null){
-   if(partner!==helper||r.helped){
-    const words=topic==='waitDad'?['Držím ťa. Počkáme pri schodoch.','I’ve got you. We’ll wait by the stairs.']:
-     topic==='findDad'?['Vidíš tú červenú šiltovku?','See that red cap?']:
-     this.recalls(K,'heldByDad')?['Držím ťa, Eli.','I’ve got you, Eli.']:['Poď, Eli. Stihneme to.','Come on, Eli. We’ll make it.'];
-    this.say(partner,...words,'warm','reach',3.3,K);
-   }
-  }else if(heart){
-   this.say(K,'A srdiečko?','And the heart?','anxious','reach',2.5,B);
-   this.react(B,'warm','rest',2.5,K);
-   r.showHeart=true;
-  }else if(partner!=null){
-   this.react(partner,'warm','reach',3,guest);
-  }
-  if(topic==='return'&&r.helped)this.say(C,'Eli, už idem!','Eli, I’m coming!','anxious','palm',3,'you');
-  if(topic==='leftAlone'){
-   this.begin('actions','lookForDad',W,K);
-   if(!r.helped)this.say(W,'Červená šiltovka. Idem za ním.','Red cap. I’ll go find him.','anxious','wave',3,'hall');
-  }
+  if(partner!=null)this.react(partner,'warm','reach',2.7,guest);
+  if(topic==='leftAlone')this.begin('actions','lookForDad',W,K);
   if(r.guests.includes(A)&&this.pending(A,'promises','helpBaker')){
    this.begin('actions','meetBaker',A,F);
-   this.say(A,'Idem ku schodom pomôcť s tortou.','I’m off to the stairs to help with the cake.','warm','rest',3,'hall');
+   this.say(A,'Idem pomôcť s tortou.','I’ll help with the cake.','warm','wave',3,'hall');
+  }else if(guest===B&&this.recalls(K,'fixedCake')&&this.aboard(K)){
+   this.say(B,'Drží. Vďaka tebe!','It held, thanks to you!','laugh','rest',3,K);
+   this.react(K,'laugh','wave',3,B);
+  }else if(guest===K&&partner!=null){
+   const words=topic==='waitDad'?['Počkáme pri schodoch.','We’ll wait by the stairs.']:
+    topic==='findDad'?['Tam je! Vidíš ho?','There! See him?']:
+    this.recalls(K,'heldByDad')?['Držím ťa, Eli.','I’ve got you, Eli.']:['Poď, Eli. Sme tu.','Here we are, Eli.'];
+   this.say(partner,...words,'warm','reach',3,K);
+  }else if(r.makingAmends){
+   this.remember(guest,'wasGivenTime');
+   this.say(helper,helper===T?'Pani, ja počkám.':'Máte čas. Podržím ich.',
+    helper===T?'I’ll wait for you, ma’am.':'Take your time. I’ve got the doors.','warm','palm',4,guest);
+  }else if(topic==='return'&&helper===C){
+   this.say(C,'Ďakujem. Idem po Eli.','Thanks. I’ll get Eli.','anxious','wave',3,W);
+  }else if(topic==='leftAlone'){
+   this.say(W,'Červená šiltovka…','A red cap…','anxious','rest',3,'hall');
+  }else if(!this.taps&&guest===T&&helper===W){
+   this.say(W,'Len choď. Podržím ich.','Go on. I’ll hold them.','warm','palm',3,T);
+  }else if(guest===J&&partner===M){
+   this.say(J,this.recalls(M,'acceptedJob')?'Vitajte u nás.':'Tadiaľto, prosím.',
+    this.recalls(M,'acceptedJob')?'Welcome aboard.':'This way, please.','warm','wave',3,M);
+  }else if(guest===B&&helper!=null){
+   this.say(helper,'Pozor na tortu!','Mind the cake!','warm','palm',3,B);
   }
  }
  startGroup(group){
-  const r=this.trip;
   group.started=true;
   if(group.ids.includes(K)){
    const adult=group.ids.find(id=>id!==K);
    if(adult!=null){
     this.remember(adult,'walkedWithEli');this.remember(K,'wentTogether');
-    if(!group.ids.includes(r.guest)&&!this.people[adult].speech){
-     this.say(adult,'Poď, Eli. Už sme tu.','Come on, Eli. We’re here.','warm','reach',2.5,K);
-     this.react(K,'warm','reach',2.5,adult);
-    }
+    this.react(adult,'warm','reach',2.5,K);
+    this.react(K,'warm','reach',2.5,adult);
    }
   }
-  if(group.ids.includes(J)&&group.ids.includes(M)&&!group.ids.includes(r.guest)&&!this.people[J].speech){
-   const hired=this.recalls(M,'acceptedJob');
-   this.say(J,hired?'Ukážem vám kanceláriu.':'Tadiaľto, prosím.',
-    hired?'I’ll show you the office.':'This way, please.','warm','wave',2.5,M);
+  if(group.ids.includes(J)&&group.ids.includes(M)){
+   if(this.trip.guest!==J&&!this.people[J].speech&&!this.people[J].followUp)
+    this.reply(J,'Tadiaľto, prosím.','This way, please.','warm','wave',M);
+   this.react(J,'warm','wave',2.5,M);
    this.react(M,'warm','rest',2.5,J);
   }
  }
@@ -2322,7 +2304,7 @@ class Ride {
   for(const id of group.ids){
    r.landed.add(id);
    const p=this.people[id];
-   p.speech=p.followUp=null;
+   p.followUp=null;
   }
   if(group.ids.includes(K)){
    this.settle(K,'actions','holdHands');
@@ -2339,8 +2321,7 @@ class Ride {
   }
  }
  finishLanding(){
-  const r=this.trip,{guest,helper,topic,helped,late}=r;
-  // Keep the story outcome, but credit the person who actually intervened.
+  const r=this.trip,{guest,helper,topic}=r;
   const ending=(sk,en)=>{this.end[2]=sk;this.end[3]=en};
   if(topic==='hired'&&this.recalls(M,'acceptedJob')){
    this.end[0]='V pondelok o ôsmej';this.end[1]='Monday at eight';
@@ -2364,37 +2345,29 @@ class Ride {
   else if(topic==='return'&&this.parcelOwner===W)ending('Balík má žena v žltom. Otec sa vracia po Eli.','The woman in yellow has the parcel. Dad is going back for Eli.');
   else if(topic==='deliver')ending('Posledný balík vyniesla žena v žltom. Otec a Eli už idú domov.','The woman in yellow delivered the last parcel. Dad and Eli are on their way home.');
   else if(topic==='flower'){
-   if(helped)ending(late?'Pivonka sa zachvela. Dvere sa včas otvorili.':'Vďaka tebe mala na výstup dosť času.',
-    late?'The peony trembled. You got the doors just in time.':'You gave her time to step out.');
-   else if(helper===T)ending('Chlapec odložil mobil a podržal jej dvere.','The boy put his phone away and held the doors for her.');
+   if(helper===T)ending('Chlapec odložil mobil a podržal jej dvere.','The boy put his phone away and held the doors for her.');
    else if(helper===M)ending('Tentoraz jej dvere podržal muž v obleku.','This time the man in the suit held the doors for her.');
   }else if(!this.taps&&guest===T&&helper===W){
-   if(late)ending('Dole mával márne. Hore sa dvere pred chlapcom ešte raz otvorili.','Downstairs the man waved in vain. Upstairs you caught the doors just in time.');
-   else ending(helped?'Muž na prízemí prosil márne. Chlapec na ôsmom už prosiť nemusel.':'Muž na prízemí mával márne. Hore podržala dvere žena v žltom.',
-    helped?'The man downstairs pleaded in vain. Upstairs, the boy didn’t even have to ask.':'The man downstairs waved in vain. Upstairs, the woman in yellow held the doors.');
+   ending('Muž na prízemí mával márne. Hore podržala dvere žena v žltom.',
+    'The man downstairs waved in vain. Upstairs, the woman in yellow held the doors.');
   }else if(topic==='stairsJob')ending('Na schody odišiel s ponukou práce. Pondelok platí.','He took the stairs with a job offer. Monday still stands.');
   else if(this.offer==='private'&&r.path[J]&&r.path[J]===r.path[M])
    ending('Pokračujú za rohom. Tentoraz bez publika.','They continue around the corner. This time in private.');
   else if(topic==='bag'&&this.recalls(G,'carriedBag')&&r.path[G]===r.path[M])
    ending('Tašku jej vyniesol muž, ktorý chcel zavrieť.','The man who wanted to leave carried her bag all the way.');
-  else if(topic==='apology'&&!helped&&helper===M)
+  else if(topic==='apology'&&helper===M)
    ending('Tanec odmietla. Dvere si od neho podržať nechala.','She turned down the dance. She let him hold the doors.');
   else if(topic==='cake'&&this.cakeHeart)
-   ending(late?'Torta sa zakolísala. Srdiečko vydržalo.':'Na mieste chýbajúcej jahody je srdiečko.',
-    late?'The cake wobbled. The little heart held on.':'A little heart took the missing strawberry’s place.');
-  else if(topic==='bouquet'&&helper===T&&!helped&&this.recalls(T,'lost'+G))
+   ending('Na mieste chýbajúcej jahody je srdiečko.','A little heart took the missing strawberry’s place.');
+  else if(topic==='bouquet'&&helper===T&&this.recalls(T,'lost'+G))
    ending('Na pani s taškou nepočkali. Na dievča už chlapec počkal.','They left the woman with the bag behind. This time the boy waited.');
-  else if(guest===M&&this.recalls(M,'teased')&&helped)
-   ending(late?'Znova sa strhol. Potom prikývol.':'Konečne sa prestal pozerať na tvoju ruku.',
-    late?'He flinched again. Then he nodded.':'At last he stopped watching your hand.');
-  if(r.sensor&&!helped)r.note=['Dvere zastavil snímač.','The safety sensor stopped the doors.'];
-  else if(helped)r.note=late?['Dvere sa už zatvárali. Stihol si to.','You caught the doors just in time.']:
-   ['Dvere si podržal vopred.','You held the doors before they closed.'];
-  else if(helper!=null)r.note=[names[helper][0]+' pri tlačidle.',names[helper][1]+' at the button.'];
  }
  travelUp(dt){
   const r=this.trip,t=this.credits;
+  const lastFloor=r.floor;
   r.floor=min(TOP_FLOOR,Math.floor(t*TOP_FLOOR/ASCENT));
+  if(r.floor!==lastFloor&&r.floor<TOP_FLOOR)this.sound('relay');
+  if(t>=ASCENT-.52&&t-dt<ASCENT-.52)this.sound('brake');
   if(!r.lines){
    if(!this.recalls(G,'receivedFlower'))return;
    this.prepareTrip();
@@ -2420,38 +2393,23 @@ class Ride {
   if(t<ASCENT)return;
   if(!r.arrived){
    r.arrived=true;this.sound('chime');this.sound('slide');
-   if(this.held)this.holdExit();
-  }
-  const elapsed=t-ASCENT;
-  if(!r.helped&&!r.resolved&&elapsed>=3){
-   if(!r.closing){
-    this.sound('slide');r.closing=true;
-    this.react(r.guest,'shocked','rest',1.8,'hall');
-    if(r.partner!=null)this.react(r.partner,'anxious','reach',2,r.guest);
-   }
-   this.door=max(.45,this.door-dt*.32);
-   if(elapsed>=4.22&&!r.reaching){r.reaching=true;this.beforeExit()}
-  }else this.door=min(1,this.door+dt*.78);
-  if(!r.resolved&&(r.helped&&elapsed>1.55||elapsed>4.6)){
-   r.resolved=true;this.held=false;
-   if(!r.helped)this.sound('reverse');
+   // Start moving as the doors part. The first pair reaches the sill after they clear.
+   r.groups.forEach((group,i)=>{group.at=t+.25+i*LANDING_GAP});
    this.exitResponse();
-   const start=t+(r.showHeart?4.6:2);
-   r.groups.forEach((group,i)=>{group.at=start+i*LANDING_GAP});
   }
-  if(!r.resolved)return;
-  if(r.showHeart&&!r.thanked&&t>=r.path[B].at-2.15){
-   r.thanked=true;
-   this.say(B,'Drží. Vďaka tebe!','Still there. Thanks to you!','laugh','rest',3,K);
-   this.react(K,'laugh','wave',3.2,B);
+  if(this.door<1){
+   this.door=min(1,this.door+dt*.78);
+   if(this.door===1)this.sound('openStop');
   }
   for(const group of r.groups){
    if(t<group.at||r.landed.has(group.ids[0]))continue;
    if(!group.started)this.startGroup(group);
+   this.walkingSounds(t-group.at,dt,LANDING_WALK,26);
    if(t>=group.at+LANDING_WALK)this.finishGroup(group);
   }
   if(!r.exited&&r.landed.size===r.guests.length){
-   r.exited=true;this.finishLanding();this.codaDuration=t+.15;
+   r.exited=true;this.finishLanding();
+   this.codaDuration=max(t,...this.people.map(p=>(p.speech?.until||0)-this.t))+.15;
   }
  }
  finish(line,epilogue){
@@ -2461,7 +2419,8 @@ class Ride {
    this.runner=null;this.next=null;
    const has=i=>this.aboard(i);
    const quiet=!!(this.recalls(A,'teased')||this.music?.spoiled||this.music?.stops>=2);
-   this.trip={floor:0,index:0,helped:false,resolved:false,late:false,closing:false,quiet,music:has(A),exited:false,landed:new Set()};
+   this.sound('latch');
+   this.trip={floor:0,index:0,arrived:false,quiet,music:has(A),exited:false,landed:new Set()};
    line=this.firstReply()||line;
   }
   this.say(...line);this.credits=0;
@@ -2477,7 +2436,6 @@ class Ride {
  }
  tick(dt){
   this.age+=dt;
-  if(this.held)this.holdMs+=dt*1000;
   if(this.mode==='coda'){
    this.credits+=dt;this.updateSpeech();this.updateItems();
    if(this.trip)this.travelUp(dt);
@@ -2485,6 +2443,7 @@ class Ride {
    return;
   }
   if(this.mode!=='play')return;
+  if(this.held)this.holdMs+=dt*1000;
   this.t+=dt;this.updateSpeech();this.updateItems();
   // Stay at floor zero. Don't resolve an ending or start another encounter through closed doors.
   if(this.reopenUntil!==null){
@@ -2494,7 +2453,8 @@ class Ride {
   for(const p of this.people){
    if(p.exit===null||p.gone)continue;
    const elapsed=this.t-p.exit;
-   if(p.protest&&elapsed>.65&&elapsed<3.5&&Math.floor((elapsed-.65)*2.7)!==Math.floor((elapsed-.65-dt)*2.7))this.sound('step');
+   const delay=p.protest?.65:0;
+   if(p.leavesWith==null||p.id<p.leavesWith)this.walkingSounds(elapsed-delay,dt,EXIT_DURATION-delay,28);
    if(elapsed>=EXIT_DURATION)this.finishWalk(p);
   }
   if(!this.walkout){
@@ -2522,6 +2482,7 @@ class Ride {
   this.speed=mix(this.speed,target,min(1,dt*19));
   const before=this.door;
   this.door=clamp(this.door+this.speed*dt);
+  if(before<1&&this.door===1)this.sound('openStop');
   if(this.door===1)this.speed=0;
   if(before===1&&this.door<1){
    this.sound('slide');
@@ -2533,12 +2494,8 @@ class Ride {
   }
   if(was<-.03&&this.speed>=-.03)this.sound('reverse');
   if(this.door===0&&!open){
-   // A hall line is no longer visible. Don't flash its last words in a new
-   // position if the player immediately opens the doors again.
-   if(this.runner){
-    const outside=this.people[this.runner.id];
-    outside.speech=null;outside.followUp=null;
-   }
+   // Cancel unsaid calls. A line already being read keeps its place and clock.
+   if(this.runner)this.people[this.runner.id].followUp=null;
    this.speed=0;this.reopenUntil=this.t+REOPEN_WINDOW;this.sound('close');return;
   }
   if(this.t>=this.deadline&&!this.walkout&&this.people.every(p=>!p.inside)){
@@ -2604,7 +2561,7 @@ function mount(){
  U=max(661,H*aspect);ratio=min(2.5,max(1.05,devicePixelRatio*b.height/H),2200/U);
  D=min(316,U*.314);
  canvas.width=Math.round(U*ratio);canvas.height=Math.round(H*ratio);
- // Small phone screens show more of the walls by bringing the passengers inward.
+ // On narrow screens the cabin has a deeper, visible floor in front of the sill.
  hall=offscreen(drawHall);wall=offscreen(drawWall);leaf=offscreen(drawLeaf);landing=null;
  grain=document.createElement('canvas');grain.width=180;grain.height=180;
  let q=grain.getContext('2d'),img=q.createImageData(180,180);
@@ -2879,12 +2836,18 @@ function drawWall(){
   poly([103,36,109,30,115,36,109,42],'#463433');back();
  }
  round(-76,6,152,61,13,'#110f13','#a2744b',2.4);round(-70,11,140,51,9,'#23191a','#513734',1.8);
- // Threshold
- box(-d,500,d*2,29,vgrad(500,529,'#433034','#d8b27b','#40302d','#c29965','#472a27','#d1a26d'));
- for(let i=0;i<4;i++){box(-d,502+i*7,d*2,2,'#3b2b2c');box(-d,504+i*7,d*2,1.2,'#ffda88')}
- box(-w,529,U,45,vgrad(529,570,'#2e2f35','#151d26'));line([-d,529,d,529],'#583a2e',2);
- poly([-65,529,65,529,126,561,-126,561],'#ccb78020');
- for(let s of [-1,1])line([s*d,529,s*(d+51),560],'#b88f55',2);
+ const sill=doorBase(),floor=cabinFloor(),pitch=(floor-sill)/4;
+ box(-d,sill-1,d*2,floor-sill+2,vgrad(sill,floor,'#433034','#d8b27b','#40302d','#c29965','#472a27','#d1a26d'));
+ for(let i=0;i<4;i++){
+  box(-d,sill+1+i*pitch,d*2,1.8,'#3b2b2c');box(-d,sill+3+i*pitch,d*2,1.1,'#ffda88');
+ }
+ box(-w,floor,U,H-floor+1,vgrad(floor,H,'#151921','#34343a','#20222b'));
+ line([-d,floor,d,floor],'#583a2e',2);
+ poly([-65,floor,65,floor,126,H,-126,H],'#ccb78020');
+ for(const side of [-1,1]){
+  for(const x of [d,d*.54])line([side*x,floor,side*x*(1+(H-floor)*.007),H],x===d?'#b88f55':'#a28a604b',1.8);
+ }
+ if(H-floor>75)line([-w,floor+49,w,floor+49],'#10111a66',1.5);
 }
 function drawLeaf(){
  const d=D;
@@ -2906,7 +2869,7 @@ function drawLeaf(){
 function decor(g,t){
  const open=g.door,edge=D*open;
  c.drawImage(wall,-U/2,0,U,H);
- save();clip(-D,82,D*2,418);
+ save();clip(-D,82,D*2,doorBase()-82);
  for(let sign of [-1,1]){
   save(0,0,sign,1);
   const x=edge;
@@ -2919,11 +2882,7 @@ function decor(g,t){
  back();
  // Backlit floor indicator
  const up=g.trip&&!g.trip.arrived;
- const down=g.trip?.topic==='return'&&g.trip.resolved;
- if(g.trip?.sensor&&!g.trip.helped&&open<1){
-  line([-edge,462,edge,462],'#f4af5866',1.8);
-  for(const x of [-edge,edge]){glow(x,462,15,'#ffb942a0');oval(x,462,3.8,4,'#ffedab')}
- }
+ const down=g.trip?.topic==='return'&&g.trip.arrived;
  const led='#ffbe68',light=sin(t*3)*.10+.9;
  save(0,0);c.shadowBlur=10;c.shadowColor='#ff8737';
  c.globalAlpha=up?.9+.1*sin(t*9):.95;
@@ -3492,7 +3451,7 @@ function person(g,i,x,y,s,side,options={}){
  const walk=options.walk||0,run=options.run||0;
  const stride=run*sin(walk)*(i===G?16:36),lift=run*cos(walk);
  let pose=options.pose||(p.poseEnd>now?p.pose:i===T?'phone':'rest');
- if(i===T&&(roomFor(g,B)>0||g.trip?.topic==='reunited'||g.trip?.resolved&&g.trip.helper===T)&&!['palm','reach','wave'].includes(pose))pose='pocket';
+ if(i===T&&(roomFor(g,B)>0||g.trip?.topic==='reunited'||g.trip?.arrived&&g.trip.helper===T)&&!['palm','reach','wave'].includes(pose))pose='pocket';
  // A brief flinch survives a new arrival glancing at the speaker in the same frame.
  const since=p.doubleTake&&!g.walkout&&p.exit===null?now-p.doubleTake.at:Infinity;
  const face=options.face||(since<.95?p.doubleTake.face:p.faceEnd>now?p.face:g.restingFace(p));
@@ -3549,12 +3508,18 @@ function roomFor(g,first){
  if(!r||r.id<first||!r.commit)return 0;
  return ease((r.p-ENTRY_POINT)/(1-ENTRY_POINT));
 }
+// Map both halls and the passengers in them to the new threshold.
+function narrowCabin(){return clamp((1050-U)/389)}
+function doorBase(){return 500-72*narrowCabin()}
+function cabinFloor(){return doorBase()+29-9*narrowCabin()}
+function hallScale(){return (doorBase()-80)/420}
+function hallY(y){return 80+(y-80)*hallScale()}
 function layout(i,g){
  const opening=roomFor(g,B);
  if(!opening&&i<B)return initialLayout(i,g);
  // Keep the doorway clear and stagger faces in rows as the last guests arrive.
  const [x,y,size,side]=crowd[i],k=mix(.72,1,clamp((U-661)/535));
- let pos=[U*x,y,k*size,side];
+ let pos=[U*x,y+(i>=M&&i<=C?12*narrowCabin():0),k*size,side];
  // Step into the vacated back row so the next passenger can reach the doors.
  if(i===A&&g.depart>Number(g.dadLeft)&&!g.familyHome){
   const first=min(...g.people.filter(p=>p.exit!==null&&p.exit>=g.extension).map(p=>p.exit));
@@ -3604,13 +3569,13 @@ const COURIER_LANE=.30;
 function outside(g){
  if(g.trip?.topic==='findDad'&&g.trip.arrived&&g.door>.01&&!g.trip.landed.has(K)){
   save();clip(-D,82,D*2,420);
-  if(g.trip.resolved){
+  if(g.trip.path[K].started){
    const step=(g.credits-g.trip.path[K].at)/LANDING_WALK;
    c.globalAlpha=1-ease((step-.78)/.22);
   }
   const x=D*.38;
-  oval(x,369,46,9,'#43223470');
-  person(g,C,x,172,.41,-1,{face:'warm',pose:'wave'});
+  oval(x,hallY(369),46*hallScale(),9*hallScale(),'#43223470');
+  person(g,C,x,hallY(172),.41*hallScale(),-1,{face:'warm',pose:'wave'});
   back();return;
  }
  const r=g.runner||g.approaching();if(!r)return;
@@ -3618,14 +3583,14 @@ function outside(g){
  let z=ease(f)*.49+.51*f,alpha=r.retreat==null?1:1-ease((g.t-r.retreat-1.2)/2.45);
  const tall=i===G?.91:i===K?.72:1;
  const far=1-(r.approach??1);
- let s=(.42+z*.31)*tall-.11*far;
+ let s=((.42+z*.31)*tall-.11*far)*hallScale();
  if(r.fade!=null)alpha=r.fade;
  // Approach along the visible gap instead of moving the people inside in advance.
  const lane=i===C?mix(g.aboard(F)?.21:0,COURIER_LANE,roomFor(g,C)):
   i===K&&g.aboard(C)?-.053*(1-f):
   i===K&&g.aboard(F)&&!g.aboard(C)?.21*(1-roomFor(g,C)):
   i===B&&g.aboard(C)?-.055*(1-roomFor(g,B)):(i===M?-.04:i===F?.13:i>=C?0:-.09)*(1-f);
- const foot=415+z*85-65*far,x=lane*D+motion*sin(r.step)*5;
+ const foot=hallY(415+z*85-65*far),x=lane*D+motion*sin(r.step)*5;
  let y=foot-476*s;
  if(r.retreat!=null)y+=7;
  const steady=preview?0:r.speed;
@@ -3676,7 +3641,7 @@ function drawPeople(g){
    const sign=together?1:i===K&&g.reunion!==null?1:i%2===0?-1:1;
    x=mix(x,roomFor(g,B)===0?sign*D*.21:0,ease(b*2.35));
    x=mix(x,sign*D*(together?.5:1.22),together?ease((b-.73)/.27):ease((b-.52)/.48));
-   y=mix(y,215,z);s=mix(s,.38,z);
+   y=mix(y,hallY(215),z);s=mix(s,.38*hallScale(),z);
    if(together){
     const left=i===F||i===W||i===K&&p.leavesWith===C;
     x+=(left?-1:1)*s*114*ease(b*2.35);
@@ -3686,8 +3651,9 @@ function drawPeople(g){
    if(b>0)side=sign;
   }else if(g.t-p.joined<1.34){
    const f=(g.t-p.joined)/1.34,b=ease(f);
-   x=mix(i===C?COURIER_LANE*D:0,x,b);s=mix(i===G?.664:i===K?.526:.73,s,b);
-   y=mix(i===G?184:i===K?250:152,y,b);walk=f*11;run=motion*(1-b);
+   const entry=(i===G?.664:i===K?.526:.73)*hallScale();
+   x=mix(i===C?COURIER_LANE*D:0,x,b);s=mix(entry,s,b);
+   y=mix(doorBase()-476*entry,y,b);walk=f*11;run=motion*(1-b);
   }
   if(pair&&p.exit===null){
    const since=g.t-pair.exit;
@@ -3711,7 +3677,7 @@ function drawPeople(g){
    x+=swing*11*s;y-=abs(swing)*5*s;lean=side*swing*.063;
   }
   const r=g.trip;
-  if(r?.resolved){
+  if(r?.arrived){
    const path=r.path[i],step=path?g.credits-path.at:-1;
    // Keep the aisle open while waiting. The next group starts from that
    // position instead of jumping back to its place in the crowded cabin.
@@ -3727,16 +3693,17 @@ function drawPeople(g){
     const approach=ease(f*2.4),[first,second]=path.ids;
     const right=first===B||first===K&&second===W?first:second;
     const split=second==null?0:i===right?1:-1;
-    const size=mix(.72,.37,z),dir=path.dir;
+    const size=mix(.72,.37,z)*hallScale(),dir=path.dir;
     x=mix(x,split*size*110,approach)+D*dir*ease((f-.51)/.49);
     s=mix(s,child?size*.79:size,approach);
-    y=mix(y,480-470*(child?size*.79:size)-91*z,approach);
+    const foot=doorBase()+35-145*z;
+    y=mix(y,foot-476*(child?size*.79:size),approach);
     const shadow=clamp((f-.32)/.25);
     walk=f*26;run=motion*.64;fade=1-ease((f-.78)/.22);
     if(approach>.72)side=split?-split:dir>0?1:-1;
     if(shadow>0){
      save();c.globalAlpha=shadow*fade;
-     oval(x,480-91*z,98*s,14*s,'#43223475');back();
+     oval(x,foot,98*s,14*s,'#43223475');back();
     }
    }
   }
@@ -3749,7 +3716,7 @@ function drawPeople(g){
   const eli=layers.find(o=>o.i===K);
   if(eli&&roomFor(g,B)<1){
    const holding=ease((g.t+g.credits-g.reunion-.2)/1.3)*(1-roomFor(g,B));
-   const stepping=g.trip?.resolved&&escort?ease((g.credits-escort.at)/1.5):0;
+   const stepping=g.trip?.arrived&&escort?ease((g.credits-escort.at)/1.5):0;
    eli.lowerPicture=holding;
    eli.x-=92*eli.s*holding*(1-stepping);
   }
@@ -3759,6 +3726,10 @@ function drawPeople(g){
  // A child is shorter, not farther away. Once walking, use her escort's depth.
  const depth=o=>o.i!==K?o.s:escort?.started?o.s/.79+.001:1.25;
  layers.sort((a,b)=>depth(a)-depth(b));
+ for(const o of layers){
+  const feet=o.y+479*o.s;
+  if(feet>=cabinFloor()&&feet<H+10)oval(o.x,feet,92*o.s,13*o.s,'#0d0a1599');
+ }
  for(let o of layers){
   const leaving=g.people[o.i].exit!==null;
   if(leaving){save();if(g.t-g.people[o.i].exit>1.8)clip(-D*g.door,80,2*D*g.door,430)}
@@ -3906,7 +3877,10 @@ function drawSpeech(g){
   const seen=f&&f.fade>.04&&(p.inside||g.door>.025)&&
     (p.exit===null||g.t-p.exit<1.8||abs(f.x-stageWidth/2)<D*g.door*stageWidth/U);
   if(seen)visible.push(f);
-  if(!seen||!s||g.mode==='end'){
+  // When the speaker passes behind the doors, only the pointer disappears.
+  // Don't introduce a new bubble for a passenger who is out of sight.
+  const reading=s&&b.line===s&&b.pinned;
+  if((!seen&&!reading)||!s||g.mode==='end'){
    if(!b.el.hidden){b.el.hidden=true;b.pinned=false}
    continue;
   }
@@ -3918,7 +3892,7 @@ function drawSpeech(g){
    b.el.setAttribute('aria-label',names[i][language]);
    b.label.textContent=language?s.en:s.sk;
   }
-  b.face=f;b.person=p;active.push(b);
+  b.face=seen?f:b.face;b.seen=seen;b.person=p;active.push(b);
  }
  if(!active.length)return;
  const now=g.t+g.credits;
@@ -3926,13 +3900,7 @@ function drawSpeech(g){
   active.sort((a,b)=>a.face.x-b.face.x);
   const fresh=active.filter(b=>!b.pinned);
   // Sizing belongs to each new line, never to the changing number of neighbours.
-  for(const b of fresh){
-   const i=active.indexOf(b),n=active.length;
-   b.el.classList.toggle('full',full);
-   b.el.classList.toggle('crowded',n>=5);
-   b.el.classList.toggle('compact',n>=6||n===5&&i%2===0);
-   b.el.classList.toggle('four',n===7&&i%2===0);
-  }
+  for(const b of fresh)b.el.classList.toggle('full',full);
   for(const b of fresh){b.w=b.el.offsetWidth;b.h=b.el.offsetHeight}
   placeBubbles(active,visible,stageWidth,stageHeight,g.flower>=0&&now-g.flower<7,full);
   for(const b of fresh){
@@ -3943,8 +3911,10 @@ function drawSpeech(g){
  for(const b of active){
   if(!b.pinned)continue;
   const {face:f,line:s,el,above,x,y}=b;
-  const opacity=motion?min(s.at?clamp((now-s.at)/.12):1,b.person.followUp?1:clamp((s.until-now)/.18)):1;
-  el.style.setProperty('--alpha',(opacity*clamp(f.fade*2)).toFixed(2));
+  const opacity=motion&&!paused?min(s.at?clamp((now-s.at)/.12):1,clamp((s.until-now)/.14)):1;
+  el.style.setProperty('--left',clamp((s.until-now)/(s.until-s.at)).toFixed(4));
+  el.style.setProperty('--alpha',opacity.toFixed(2));
+  b.tail.style.opacity=b.seen?clamp(f.fade*2).toFixed(2):'0';
   const side=full&&above?(b.person.exit!==null?(f.x<stageWidth/2?1:-1):x+b.w*.5>f.x?1:-1):
    f.id===W||f.id===G||f.id===K||f.id===A||f.id===J||f.id===F&&full?1:-1;
   const tipX=f.lipX-x+(above?side*max(8,(full?36:25)*f.sx):0);
@@ -3960,7 +3930,7 @@ function draw(g){
  faces.fill(null);
  setup();
  if(g.trip?.arrived&&!landing)landing=offscreen(drawLanding);
- c.drawImage(g.trip?.arrived?landing:hall,-U/2,0,U,H);
+ c.drawImage(g.trip?.arrived?landing:hall,-U/2,hallY(0),U,H*hallScale());
  if(motion&&g.door>.01){
   save();clip(-D,78,D*2,430);
   for(let i=0;i<34;i++){
@@ -3979,7 +3949,7 @@ function draw(g){
 
 // One gain for the lift, footsteps and the recording, including after unmute.
 const MASTER_GAIN=1.06;
-let ac,master,noise,hum,enabled=true;
+let ac,master,noise,hum,motor,enabled=true;
 // The lobby dance and the ascent are separate accordion performances.
 let tune,rideTune,playing,murmurs;
 const cues=[[[0,17320],[18120,12960],[31880,22440],[55120,10720]],[[66640,22880],[90320,17960],[109080,10880],[120760,8640]],[[130200,20360],[151360,20960],[173120,19080],[193000,6400]],[[200200,22920],[223920,23040],[247760,23880],[272440,11840]],[[285080,20360],[306240,22560],[329600,20040],[350440,8480]],[[359720,21920],[382440,23200],[406440,23680],[430920,10280]],[[442000,15720],[458520,22560],[481880,17480],[500160,6240]],[[507200,18120],[526120,5280],[532200,10400],[543400,7360]],[[551560,19080],[571440,23040],[595280,22920],[619000,6720]],[[626520,20520],[647840,19400],[668040,22560],[691400,24320]]];
@@ -4060,6 +4030,11 @@ function unlock(){
    decode('rideTune',buffer=>{rideTune=buffer});
    noise=ac.createBuffer(1,ac.sampleRate*2,ac.sampleRate);let v=noise.getChannelData(0);
    for(let i=0;i<v.length;i++)v[i]=Math.random()*2-1;
+   // Filtered motor rumble follows the cabin's acceleration, including on resume.
+   const air=ac.createBufferSource(),filter=ac.createBiquadFilter(),level=ac.createGain();
+   air.buffer=noise;air.loop=true;filter.type='lowpass';filter.Q.value=3;
+   level.gain.value=0;air.connect(filter);filter.connect(level);level.connect(master);air.start();
+   motor={level,filter,speed:-1};
    hum=ac.createGain();hum.gain.value=0;hum.connect(master);
    for(let f of [58,115.5,118]){
     const osc=ac.createOscillator(),amp=ac.createGain();osc.frequency.value=f;
@@ -4070,8 +4045,16 @@ function unlock(){
   if(ac.state==='suspended')ac.resume().catch(()=>{});
  }catch{}
 }
+function syncMotor(){
+ if(!motor)return;
+ const speed=enabled&&!paused&&g.trip&&!g.trip.arrived?clamp(min(g.credits/1.35,(ASCENT-g.credits)/1.8)):0;
+ if(speed===motor.speed)return;
+ motor.speed=speed;
+ motor.filter.frequency.setTargetAtTime(110+speed*235,ac.currentTime,.075);
+ motor.level.gain.setTargetAtTime(speed*.12,ac.currentTime,.07);
+}
 function volume(){
- syncTune();
+ syncTune();syncMotor();
  if(paused||!enabled||g.mode==='end')stopMurmurs();
  if(ac&&master)master.gain.setTargetAtTime(enabled&&!paused?MASTER_GAIN:0,ac.currentTime,.018);
  if(hum)hum.gain.setTargetAtTime(g.mode==='play'||g.mode==='coda'?1:0,ac.currentTime,.10)
@@ -4101,6 +4084,16 @@ function audio(id){
     note(f,.13,1.43,d);note(f*2.013,.044,.74,d);note(f*.5,.047,1.8,d)
    }break;
   case 'step':hiss(670,.14,.135);note(109,.034,.105,0,66);break;
+  case 'distantStep':hiss(490,.08,.15);note(122,.024,.125,0,69);break;
+  case 'latch':hiss(1300,.16,.13);note(176,.11,.21,0,76);hiss(510,.19,.4,.11);break;
+  case 'relay':hiss(1050,.052,.059);hiss(645,.05,.072,.052);break;
+  case 'brake':hiss(1260,.12,.42);note(166,.065,.51,0,83);hiss(580,.16,.19,.37);break;
+  case 'openStop':hiss(810,.15,.15);note(131,.079,.23,0,71);hiss(960,.061,.08,.075);break;
+  case 'bag':hiss(1450,.093,.37);hiss(960,.099,.46,.17);note(147,.032,.24,.26,83);break;
+  case 'cardboard':hiss(800,.16,.41);hiss(1160,.11,.24,.29);note(132,.064,.23,.38,67);break;
+  case 'wrapping':hiss(3200,.069,.29);hiss(4450,.047,.12,.14);hiss(2100,.055,.34,.23);break;
+  case 'paper':hiss(2700,.084,.18);hiss(3900,.065,.22,.076);break;
+  case 'berry':note(265,.059,.14,0,91);hiss(1300,.107,.099);hiss(710,.05,.071,.104);break;
   case 'button':note(700,.085,.075,0,421);hiss(2300,.12,.064);break;
   case 'release':note(370,.062,.047,0,605);hiss(1500,.085,.052);break;
   case 'reverse':hiss(1150,.15,.48);note(240,.056,.44,0,135);break;
@@ -4115,7 +4108,8 @@ const icons={
  start:'<path fill="currentColor" d="M5 4c0-2 1.5-2.6 3.1-1.6l13 8c1.4.9 1.4 2.3 0 3.2l-13 8C6.5 22.6 5 22 5 20Z"/>',
  play:'<path fill="currentColor" d="M2 12 9 5v14ZM22 12 15 5v14Z"/><path d="M12 3v18" stroke="currentColor" stroke-width="2"/>',
  end:'<path d="M4 10a8 8 0 1 1 1.4 7.3M4 4v6h6" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/>',
- coda:'<path d="m5 14 7-7 7 7M5 21l7-7 7 7" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linejoin="round"/>'
+ coda:'<path d="m5 14 7-7 7 7M5 21l7-7 7 7" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linejoin="round"/>',
+ arrived:'<path d="M12 4H4v16h8M9 12h12m-5-5 5 5-5 5" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>'
 };
 // Shared by the games. No persistent storage, visitor ID, input trace or retry queue.
 function createGameAnalytics({game,endpoint,language,host=window}){
@@ -4158,10 +4152,10 @@ function createGameAnalytics({game,endpoint,language,host=window}){
       else send(reporting?'restart':'start');
       reporting=true;previous=null;
     },
-    finish({ending,playMs,holdMs,presses,boarded}){
+    finish({ending,playMs,holdMs,presses,boarded,lobbyMs,exited}){
       if(!enabled||!reporting||!ending)return;
       reporting=false;previous=ending;
-      send('finish',{ending,first:++completed===1,playMs,holdMs,presses,boarded});
+      send('finish',{ending,first:++completed===1,playMs,holdMs,presses,boarded,lobbyMs,exited});
     }
   };
 }
@@ -4228,14 +4222,14 @@ const endingKeys={
   "Červená šiltovka": "red_cap",
   "Naproti": "helping_hand"
 };
-const stats=createGameAnalytics({game:'hold-the-door-ride',endpoint:statsEndpoint,language:()=>tr('sk','en')});
+const stats=createGameAnalytics({game:'hold-the-door-auto',endpoint:statsEndpoint,language:()=>tr('sk','en')});
 function statsLanguage(){
  $('statsLabel').textContent=tr('Povoliť štatistiky hry','Allow game stats');
  $('statsExplain').textContent=tr('Viac','Details');
  $('statsHeading').textContent=tr('Štatistiky hry','Game statistics');
  $('statsBody').textContent=tr(
-  'Ak súhlasíš, pomôžeš autorovi Boriz0 zistiť, ktoré konce ľudí lákajú hrať znova. Hra funguje aj bez súhlasu.\n\nCez Cloudflare posielame informáciu o návšteve, štarte, reštarte, opakovaní a konci hry. Pri dohraní pripojíme trvanie, počet stlačení, celkový čas držania a počet nastupujúcich. Zaznamenáme aj verziu hry, jazyk, typ ovládania a zdroj návštevy ako kategóriu.\n\nCloudflare pri prenose spracúva IP adresu. V databáze v EÚ uchovávame iba denné súčty do 90 dní, bez IP adries, cookies či identifikátorov. Súhlas platí do obnovenia stránky. Odškrtnutím ho kedykoľvek odvoláš a zastavíš ďalšie odosielanie.',
-  'If you agree, you help Boriz0 learn which endings make people play again. The game works without consent.\n\nWe send visits, starts, restarts, replays and endings via Cloudflare. Finished games include duration, number of presses, total hold time and number of people who boarded. We also include the game version, language, input type and a broad source category.\n\nCloudflare processes your IP address in transit. Our EU database keeps daily totals for up to 90 days without IP addresses, cookies or identifiers. Consent lasts until you reload. Uncheck the box at any time to stop further reporting.');
+  'Ak súhlasíš, pomôžeš autorovi Boriz0 zistiť, ktoré konce ľudí lákajú hrať znova. Hra funguje aj bez súhlasu.\n\nCez Cloudflare posielame informáciu o návšteve, štarte, reštarte, opakovaní a konci hry. Pri dohraní zaznamenáme celkový čas, čas na prízemí, koľko ľudí nastúpilo a koľko vystúpilo na 8. poschodí. Stlačenia a čas držania tlačidla počítame iba na prízemí. Zaznamenáme aj verziu hry, jazyk, typ ovládania a zdroj návštevy ako kategóriu.\n\nCloudflare pri prenose spracúva IP adresu. V databáze v EÚ uchovávame iba denné súčty do 90 dní, bez IP adries, cookies či identifikátorov. Súhlas platí do obnovenia stránky. Odškrtnutím ho kedykoľvek odvoláš a zastavíš ďalšie odosielanie.',
+  'If you agree, you help Boriz0 learn which endings make people play again. The game works without consent.\n\nWe send visits, starts, restarts, replays and endings via Cloudflare. For finished games we include total time, time on the ground floor, how many people boarded and how many got off on the eighth floor. We count button presses and hold time only on the ground floor. We also include the game version, language, input type and a broad source category.\n\nCloudflare processes your IP address in transit. Our EU database keeps daily totals for up to 90 days without IP addresses, cookies or identifiers. Consent lasts until you reload. Uncheck the box at any time to stop further reporting.');
  $('statsClose').textContent=tr('Zavrieť','Close');
 }
 $('statsConsent').checked=false;
@@ -4247,8 +4241,8 @@ $('statsExplain').onclick=()=>{pause();$('statsInfo').showModal()};
 const action=$('action');
 function assist(el,label){el.setAttribute('aria-label',label);el.title=label}
 function languageUI(){
- $('bylineLabel').textContent=tr('Hru vytvoril','A game by');
  statsLanguage();
+ $('bylineLabel').textContent=tr('Hru vytvoril','A game by');
  document.documentElement.lang=language?'en':'sk';
  $('sk').setAttribute('aria-pressed',String(!language));$('en').setAttribute('aria-pressed',String(!!language));
  $('languages').setAttribute('role','group');$('languages').setAttribute('aria-label',tr('Jazyk','Language'));
@@ -4260,56 +4254,54 @@ function languageUI(){
 function ui(){
  const leaving=g.walkout!==null&&g.mode==='play'&&!paused;
  const riding=g.trip&&g.mode==='coda'&&!paused;
- const m=paused?'pause':leaving?'leaving':g.reopenUntil!==null?'reopen':riding&&g.canHelp()?'exit':g.mode;
+ const m=paused?'pause':leaving?'leaving':g.reopenUntil!==null?'reopen':g.mode;
  const freeze=m==='pause',intro=m==='start',end=m==='end',reopen=m==='reopen',play=m==='play'||reopen,coda=m==='coda';
  if(reopen)action.style.setProperty('--remaining',clamp((g.reopenUntil-g.t)/REOPEN_WINDOW).toFixed(3));
  if(previousMode!==m){
   if(end){
    volume();
-   // Only the final screen knows which promises were kept on the eighth floor.
+   // Only the final screen knows the ending and who actually got off on floor eight.
    stats.finish({ending:endingKeys[g.end[0]],playMs:Math.round((g.t+g.credits)*1000),
-    holdMs:Math.round(g.holdMs),presses:g.taps+g.exitTaps,boarded:g.boards});
+    lobbyMs:Math.round(g.t*1000),holdMs:Math.round(g.holdMs),presses:g.taps,
+    boarded:g.boards,exited:g.trip?.landed.size??0});
   }
   previousMode=m;
   action.dataset.mode=m;action.disabled=coda||leaving;
-  $('pause').hidden=!play&&!leaving&&!riding;$('restart').hidden=!play&&!leaving&&!freeze&&!riding;
-  $('shade').classList.toggle('visible',freeze||end);document.querySelector('.orn').toggleAttribute('hidden',!(freeze||end));
-  document.querySelector('#shade h2').textContent=freeze?tr('Pauza','Paused'):end?g.end[language]:'';
+  $('pause').hidden=freeze||intro||end;$('restart').hidden=!play&&!leaving&&!freeze&&!riding;
+  $('shade').classList.toggle('visible',end);document.querySelector('.orn').toggleAttribute('hidden',!end);
+  document.querySelector('#shade h2').textContent=end?g.end[language]:'';
   $('glyph').innerHTML=leaving||play?icons.play:icons[m]||icons.start;
   $('verb').textContent=freeze?tr('Pokračovať','Resume'):end?tr('Hrať znova','Play again'):intro?tr('Začať hru','Start game'):reopen?tr('Otvoriť dvere','Reopen doors'):play?tr('Podržať dvere','Hold the door'):leaving?tr('Ľudia vystupujú','Passengers exiting'):g.door>.01?tr('Prízemie','Ground floor'):tr('Ideme hore','Going up');
   $('hint').textContent=intro?tr('Dvere podržíš tlačidlom alebo medzerníkom.','Hold the button or the space bar to keep the doors open.'):reopen?tr('Stlač tlačidlo alebo medzerník, kým sa výťah pohne.','Press the button or space before the lift moves.'):play?tr('Drž tlačidlo alebo medzerník. Pustením dvere zavrieš.','Hold the button or the space bar. Release to close.'):freeze?tr('Hra je pozastavená.','The game is paused.'):end?tr('Každá jazda môže dopadnúť inak.','Every ride can end differently.'):'\u00a0';
-  if(play||m==='exit')action.setAttribute('aria-pressed',String(g.held));
+  if(play)action.setAttribute('aria-pressed',String(g.held));
   else action.removeAttribute('aria-pressed');
   if(action.disabled)action.setAttribute('aria-disabled','true');else action.removeAttribute('aria-disabled');
-  speechLayer.hidden=freeze||end;
+  speechLayer.hidden=end;
+  speechLayer.classList.toggle('preview',intro);
   previousScene='';
  }
  const outsideId=(g.runner||g.approaching())?.id;
- const l=g.narration,scene=[g.boards,g.depart,outsideId,l?.sk,g.trip?.floor,g.trip?.helped,g.trip?.landed.size,g.trip?.exited].join('/');
+ const l=g.narration,scene=[g.boards,g.depart,outsideId,l?.sk,g.trip?.floor,g.trip?.landed.size,g.trip?.exited].join('/');
  if(previousScene!==scene){
   previousScene=scene;
   if(riding){
    const r=g.trip;
-   $('glyph').innerHTML=m==='exit'?icons.play:icons.coda;
-   $('verb').textContent=r.resolved?tr('Vystupujeme','Stepping out'):
-    r.helped?tr('Dvere otvorené','Doors held'):m==='exit'?tr('Podržať pri výstupe','Hold for exit'):
-    r.floor?tr(r.floor+'. poschodie','Floor '+r.floor):tr('Ideme hore','Going up');
-   $('hint').textContent=r.resolved||r.helped?tr('8. poschodie','Floor 8'):
-    m==='exit'?tr('Podrž dvere, kým ostatní vystúpia.','Hold the doors while the others step out.'):
+   $('glyph').innerHTML=r.arrived?icons.arrived:icons.coda;
+   $('verb').textContent=r.floor?tr(r.floor+'. poschodie','Floor '+r.floor):tr('Ideme hore','Going up');
+   $('hint').textContent=r.arrived?tr('Cestujúci vystupujú.','Passengers are stepping out.'):
     tr('Ideme na ôsme poschodie.','Going up to the eighth floor.');
   }
-  $('caption').hidden=!(end||freeze||l);
-  $('credit').textContent=end?tr('Koniec jazdy','End of the ride'):freeze?tr('Výťah čaká','Lift on hold'):l?names[l.id][language]:'';
-  $('words').textContent=freeze?tr('Pokračuj, keď budeš chcieť.','Continue when you’re ready.'):end?g.end[language+2]:l?tr(l.sk,l.en):'';
-  if(end&&g.trip?.note)$('hint').textContent=g.trip.note[language];
+  $('caption').hidden=!(end||l);
+  $('credit').textContent=end?tr('Koniec jazdy','End of the ride'):l?names[l.id][language]:'';
+  $('words').textContent=end?g.end[language+2]:l?tr(l.sk,l.en):'';
   const inside=g.people.filter(p=>g.inCabin(p.id)).map(p=>names[p.id][language]);
   $('scene').setAttribute('aria-label',(inside.length?tr('Vo výťahu sú ','In the lift: ')+inside.join(', '):tr('Prázdny výťah','Empty lift'))+((play||intro)&&!reopen&&outsideId!=null?tr('. Dobieha ','. Approaching: ')+names[outsideId][language]:''));
  }
- const pressed=(play||m==='exit')&&g.held;
- if((play||m==='exit')&&action.getAttribute('aria-pressed')!==String(pressed))action.setAttribute('aria-pressed',String(pressed));
+ const pressed=play&&g.held;
+ if(play&&action.getAttribute('aria-pressed')!==String(pressed))action.setAttribute('aria-pressed',String(pressed));
  action.classList.toggle('engaged',pressed);
 }
-function canPress(){return !paused&&!g.walkout&&(g.mode==='play'||g.canHelp())}
+function canPress(){return !paused&&!g.walkout&&g.mode==='play'}
 function input(){
  if(!canPress())return;
  advance(performance.now());g.button(pointer!==null||keyDown);ui()
@@ -4323,9 +4315,10 @@ function start(){
  unlock();volume();audio('chime');ui();action.focus({preventScroll:true});
 }
 function pause(){
- if(paused||!(g.mode==='play'||g.trip&&g.mode==='coda'))return;
+ if(paused||!(g.mode==='play'||g.mode==='coda'))return;
  advance(performance.now());if(g.mode==='end')return;
  paused=true;resetKeys();if(g.held)g.pulse=max(g.pulse,g.t+.55);g.held=false;volume();ui();
+ if(sceneReady)draw(g);
 }
 function resume(){
  if(!paused)return;
@@ -4388,6 +4381,7 @@ function advance(time){
  let left=min(elapsed,RIDE_LIMIT+10);
  while(left>0&&g.mode!=='end'){const dt=min(left,1/90);g.tick(dt);left-=dt}
  if(playing||g.extension!==null)syncTune();
+ syncMotor();
  syncMurmurs();
  if(g.sfx.length){for(const id of new Set(g.sfx))audio(id);g.sfx.length=0}
  ui();
